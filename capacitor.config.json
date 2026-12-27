@@ -1,0 +1,16 @@
+{
+  "appId": "io.github.kuring_a.savingspuzzle",
+  "appName": "2027 다꾸 저축 퍼즐",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#efe3d2"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "backgroundColor": "#efe3d2",
+      "showSpinner": false
+    }
+  }
+}

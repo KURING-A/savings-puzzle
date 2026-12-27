@@ -1,0 +1,17 @@
+{
+  "name": "savings-puzzle",
+  "version": "1.0.0",
+  "private": true,
+  "description": "2027 다꾸 저축 퍼즐 — 안드로이드(Capacitor 8) 껍데기. 웹 자산은 저장소 루트(정적 PWA)를 www/ 로 복사해 넣는다.",
+  "scripts": {
+    "build:www": "python3 tools/build_www.py",
+    "build:android": "python3 tools/build_www.py && npx cap add android && python3 tools/make_android_icons.py android/app/src/main/res && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/core": "^8.7.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.1"
+  }
+}

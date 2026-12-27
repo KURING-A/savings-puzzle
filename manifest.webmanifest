@@ -1,0 +1,20 @@
+{
+  "name": "2027 다꾸 저축 퍼즐",
+  "short_name": "다꾸 저축 퍼즐",
+  "description": "실 입금 캡처로 낸 만큼 강아지 퍼즐이 열리는 2027 저축 챌린지. 회원가입 없음 · 무료 · 모든 기록은 기기에만 저장돼요.",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#efe3d2",
+  "theme_color": "#efe3d2",
+  "categories": ["finance", "lifestyle", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
