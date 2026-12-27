@@ -1,0 +1,2364 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#efe3d2" />
+<meta name="color-scheme" content="light" />
+<meta name="description" content="2027 다꾸 저축 퍼즐 — 실 입금 캡처로 낸 만큼 강아지 퍼즐이 열리는 저축 습관 미니앱. 모든 기록은 내 기기에만 저장돼요." />
+<title>2027 다꾸 저축 퍼즐</title>
+<style>
+/*
+  Three things this page could be:
+  1. A stark white fintech dashboard with blue line charts
+  2. A dark leather bankbook with brass embossing
+  3. A tactile Korean 다꾸 (6-ring diary) spread on warm dot-grid paper, taped with gingham washi tape, where EVERY cell is a puzzle piece covering a cute puppy portrait that uncovers strictly by the % actually deposited with real proof screenshots & dates
+  Chosen: #3 — exact match for "이쁘게 다꾸느낌으로" + "퍼즐처럼" + "실 입금 내역 첨부" + "분할 가능하게" + "납부 퍼센트만 칠하게" + "강아지 사진 + 날짜".
+*/
+
+:root {
+  --desk: #e9dccb;
+  --desk-stripe: rgba(255, 255, 255, 0.24);
+  --paper: #fdf9f2;
+  --paper-soft: #f5ecde;
+  --dot: rgba(154, 126, 98, 0.26);
+  --ink: #3c2c23;
+  --muted: #7d6657;
+  --line: #e4d3be;
+  --cell-veil: rgba(255, 252, 246, 0.96);
+  --accent: #a66c46;
+  --accent-dark: #804f31;
+  --accent-soft: #f4e2cf;
+  --accent-2: #e3a76a;
+  --verified: #2f7d4d;
+  --verified-soft: #ddf2e4;
+  --tape: rgba(214, 174, 134, 0.72);
+  --tape-stripe: rgba(255, 255, 255, 0.34);
+  --note-bg: #fff4c8;
+  --note-line: #ebd790;
+  --shadow: 0 18px 40px rgba(84, 58, 38, 0.16);
+  --shadow-sm: 0 6px 14px rgba(84, 58, 38, 0.1);
+}
+
+:root[data-theme="berry"] {
+  --desk: #f3dce2;
+  --desk-stripe: rgba(255, 255, 255, 0.32);
+  --paper: #fff9fb;
+  --paper-soft: #fceef2;
+  --dot: rgba(196, 126, 146, 0.26);
+  --ink: #472832;
+  --muted: #8a6270;
+  --line: #f0cfd8;
+  --accent: #d46a84;
+  --accent-dark: #b34f68;
+  --accent-soft: #fce0e7;
+  --accent-2: #f4a5b7;
+  --tape: rgba(242, 174, 192, 0.74);
+  --note-bg: #fff2cc;
+  --note-line: #edd48c;
+}
+
+:root[data-theme="matcha"] {
+  --desk: #dce6d8;
+  --desk-stripe: rgba(255, 255, 255, 0.3);
+  --paper: #fafcf6;
+  --paper-soft: #edf3e5;
+  --dot: rgba(114, 146, 102, 0.25);
+  --ink: #2a3a26;
+  --muted: #607358;
+  --line: #cfe0c6;
+  --accent: #68945e;
+  --accent-dark: #4f7547;
+  --accent-soft: #dcebd6;
+  --accent-2: #a8c98e;
+  --tape: rgba(169, 204, 149, 0.74);
+  --note-bg: #fef7d2;
+  --note-line: #e9dc98;
+}
+
+:root[data-theme="blueberry"] {
+  --desk: #d9e2f2;
+  --desk-stripe: rgba(255, 255, 255, 0.32);
+  --paper: #f8faff;
+  --paper-soft: #ebf0fb;
+  --dot: rgba(112, 138, 189, 0.25);
+  --ink: #24304a;
+  --muted: #5f6f8e;
+  --line: #cdd8ed;
+  --accent: #5e82c4;
+  --accent-dark: #4565a1;
+  --accent-soft: #dce6f8;
+  --accent-2: #9db6e6;
+  --tape: rgba(162, 188, 232, 0.75);
+  --note-bg: #fff3c7;
+  --note-line: #ead58c;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0; padding: 0;
+  background-color: var(--desk);
+  background-image:
+    repeating-linear-gradient(0deg, transparent 0 22px, var(--desk-stripe) 22px 44px),
+    repeating-linear-gradient(90deg, transparent 0 22px, var(--desk-stripe) 22px 44px);
+  color: var(--ink);
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+body { padding: 20px 14px calc(32px + env(safe-area-inset-bottom)); }
+
+.app {
+  max-width: 980px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr; gap: 20px;
+}
+
+@media (min-width: 820px) {
+  body { padding: 32px 24px calc(44px + env(safe-area-inset-bottom)); }
+  .app { grid-template-columns: minmax(0, 1.38fr) minmax(300px, 0.85fr); align-items: start; gap: 24px; }
+  .side-panel { position: sticky; top: 24px; }
+}
+
+.topbar {
+  grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.brand-wrap { min-width: 0; }
+.brand { margin: 0; font-family: "Gaegu", "Jua", "Pretendard", cursive; font-size: 30px; font-weight: 700; line-height: 1.05; }
+.brand-sub { margin: 2px 0 0; font-family: "Gaegu", "Pretendard", cursive; font-size: 16px; color: var(--muted); }
+.top-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+.pill-btn {
+  min-height: 44px; padding: 0 14px; border-radius: 999px;
+  border: 2px dashed var(--line); background: var(--paper); color: var(--ink);
+  font-family: "Jua", "Pretendard", sans-serif; font-size: 14px;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  box-shadow: var(--shadow-sm);
+}
+.pill-btn:active { transform: scale(0.95); }
+
+.diary-wrap { position: relative; padding-top: 10px; min-width: 0; }
+.tape {
+  position: absolute; top: 0; height: 26px; width: 96px;
+  background-color: var(--tape);
+  background-image: repeating-linear-gradient(-45deg, transparent 0 7px, var(--tape-stripe) 7px 14px);
+  border-left: 2px dotted rgba(255,255,255,.55); border-right: 2px dotted rgba(255,255,255,.55);
+  z-index: 4; box-shadow: 0 2px 6px rgba(0,0,0,.08); pointer-events: none;
+}
+.tape.left { left: 22px; transform: rotate(-7deg); }
+.tape.right { right: 22px; transform: rotate(6deg); }
+
+.sheet {
+  position: relative; background-color: var(--paper);
+  background-image: radial-gradient(var(--dot) 1.35px, transparent 1.35px);
+  background-size: 20px 20px;
+  border-radius: 28px; padding: 28px 14px 24px;
+  border: 2px solid var(--line); box-shadow: var(--shadow);
+  min-width: 0; overflow: hidden;
+}
+@media (min-width: 480px) { .sheet { padding: 32px 24px 28px; } }
+
+.holes {
+  position: absolute; top: 34px; bottom: 34px; left: 8px;
+  display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; opacity: 0.45;
+}
+.hole { width: 9px; height: 9px; border-radius: 50%; background: var(--desk); border: 1.5px solid var(--line); }
+@media (max-width: 420px) { .holes { display: none; } }
+.sheet-inner { padding-left: 6px; }
+@media (max-width: 420px) { .sheet-inner { padding-left: 0; } }
+
+.sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.title-sticker {
+  display: inline-block; background: linear-gradient(180deg, transparent 58%, var(--accent-soft) 58%);
+  padding: 0 6px 2px; margin: 0; font-family: "Jua", "Pretendard", sans-serif; font-size: 22px; font-weight: 400;
+}
+.goal-note { margin: 4px 0 0; font-size: 13px; color: var(--muted); font-weight: 600; }
+.pct-sticker {
+  flex-shrink: 0; min-width: 66px; padding: 8px 12px; border-radius: 18px;
+  background: var(--accent); color: #fff; font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 18px; text-align: center; transform: rotate(3deg);
+  box-shadow: 0 5px 12px rgba(0,0,0,.14); border: 2.5px solid #fff; font-variant-numeric: tabular-nums;
+}
+
+.progress-wrap { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.progress-track {
+  flex: 1; height: 14px; background: var(--paper-soft); border-radius: 999px;
+  overflow: hidden; border: 1.5px solid var(--line); padding: 2px;
+}
+.progress-fill {
+  height: 100%; width: 0%;
+  background: repeating-linear-gradient(-45deg, var(--accent) 0 10px, var(--accent-2) 10px 20px);
+  border-radius: 999px; transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.progress-count { font-family: "Gaegu", "Pretendard", cursive; font-size: 17px; font-weight: 700; color: var(--accent-dark); white-space: nowrap; }
+
+.hero-stats {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 12px; padding: 12px 14px; border-radius: 18px;
+  background: var(--paper-soft); border: 1.5px dashed var(--line);
+}
+.saved-big { font-family: "Jua", "Pretendard", sans-serif; font-size: 25px; font-variant-numeric: tabular-nums; }
+.saved-big span { color: var(--accent-dark); background: linear-gradient(180deg, transparent 62%, var(--accent-soft) 62%); padding: 0 3px; }
+.remain-text { font-size: 13px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.proof-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 9px 12px; margin-bottom: 10px; border-radius: 14px;
+  background: var(--verified-soft); color: var(--verified);
+  font-size: 12.5px; font-weight: 700; border: 1.5px solid rgba(47, 125, 77, 0.22);
+}
+
+.week-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 12px; }
+.week-cell {
+  text-align: center; padding: 6px 2px; border-radius: 11px;
+  background: var(--paper-soft); border: 1.5px dashed var(--line);
+  font-family: "Gaegu", "Pretendard", cursive; font-size: 15px; font-weight: 700; color: var(--muted);
+}
+.week-cell.done { background: var(--accent); color: #fff; border: 1.5px solid #fff; box-shadow: 0 3px 8px rgba(0,0,0,.1); }
+
+/* PUZZLE BOARD — each tile uncovers the puppy illustration STRICTLY by % paid! */
+.puzzle-frame {
+  position: relative; border-radius: 22px; overflow: hidden;
+  border: 3px solid #fff;
+  box-shadow: 0 12px 28px rgba(84, 58, 38, 0.18), 0 0 0 2px var(--line);
+  background: #fdebd0;
+}
+
+.puzzle-art { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.puzzle-art svg { width: 100%; height: 100%; display: block; }
+
+.stamp-grid {
+  position: relative; z-index: 2;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0;
+}
+.stamp-grid.cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.stamp-grid.cols-10 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (min-width: 520px) { .stamp-grid.cols-10 { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
+
+.tile {
+  appearance: none;
+  min-height: 64px;
+  border: 1px dashed rgba(128, 98, 72, 0.34);
+  background: transparent;
+  color: var(--ink);
+  font-family: "Gaegu", "Pretendard", cursive;
+  font-weight: 700;
+  font-size: 20px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 3px 2px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  transition: transform 0.14s ease;
+}
+
+.stamp-grid.cols-10 .tile { min-height: 48px; font-size: 15px; }
+.tile:active { transform: scale(0.94); }
+
+/* Opaque veil covers the TOP (100 - paidPct)% of the tile — so the paid % from bottom up reveals the puppy photo! */
+.tile-veil {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 100%;
+  background: var(--cell-veil);
+  transition: height 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Waterline divider when partially paid */
+.tile.partial .tile-veil {
+  border-bottom: 2.5px solid var(--accent);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.tile-content {
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  line-height: 1.05;
+  pointer-events: none;
+}
+
+.tile-pct {
+  font-family: "Pretendard", sans-serif;
+  font-size: 9.5px; font-weight: 800;
+  color: var(--accent-dark);
+  background: rgba(255, 255, 255, 0.86);
+  padding: 1px 4px; border-radius: 99px;
+  margin-top: 2px;
+}
+
+.tile-date {
+  font-family: "Pretendard", sans-serif;
+  font-size: 9px; font-weight: 800;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(35, 22, 12, 0.88);
+  margin-top: 2px;
+}
+
+.tile.filled {
+  border: 1px solid rgba(255, 255, 255, 0.36);
+}
+.tile.filled .tile-num {
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(35, 22, 12, 0.86);
+}
+
+.tile.partial .tile-num {
+  color: var(--ink);
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
+}
+
+.tile .tile-proof-dot {
+  position: absolute; top: 3px; right: 3px; z-index: 3;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #33c46c; border: 1.5px solid #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,.3); display: none;
+}
+.tile.has-proof .tile-proof-dot { display: block; }
+
+.tile.highlight {
+  box-shadow: inset 0 0 0 3px #e0a63b;
+  animation: pulseTile 0.9s ease infinite;
+}
+
+@keyframes pulseTile {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.06); }
+}
+
+.puzzle-hint { margin: 10px 0 0; text-align: center; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+
+.quote-box { margin-top: 12px; text-align: center; padding: 8px 10px 2px; }
+.sheet-quote { margin: 0; font-family: "Gaegu", "Pretendard", cursive; font-size: 22px; font-weight: 700; line-height: 1.3; }
+.sheet-quote strong { color: var(--accent-dark); background: linear-gradient(180deg, transparent 60%, var(--accent-soft) 60%); padding: 0 4px; }
+.sheet-quote-sub { margin: 4px 0 0; font-size: 13px; color: var(--muted); font-weight: 600; }
+
+.action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+
+.btn {
+  min-height: 48px; border-radius: 16px; border: 2px solid var(--line);
+  background: #fffdf8; color: var(--ink);
+  font-family: "Jua", "Pretendard", sans-serif; font-size: 15px;
+  padding: 0 14px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  box-shadow: var(--shadow-sm);
+}
+.btn:active { transform: scale(0.96); }
+.btn-primary { background: var(--accent); border-color: var(--accent-dark); color: #fff; }
+.btn-verified { background: var(--verified); border-color: #215e38; color: #fff; }
+.btn-danger { color: #a63d4a; background: #fdf0f1; border-color: #ecc6cb; }
+
+/* Sticky Note */
+.sticky-note {
+  position: relative; background: var(--note-bg); border: 1.5px solid var(--note-line);
+  border-radius: 6px 20px 18px 18px; padding: 20px 16px 14px;
+  box-shadow: 0 10px 22px rgba(84, 58, 38, 0.12); transform: rotate(-1deg);
+}
+.sticky-note::before {
+  content: ""; position: absolute; top: -10px; left: 50%; transform: translateX(-50%) rotate(2deg);
+  width: 68px; height: 18px; background: var(--tape);
+  border-left: 2px dotted rgba(255,255,255,.5); border-right: 2px dotted rgba(255,255,255,.5);
+}
+.sticky-label {
+  font-family: "Jua", "Pretendard", sans-serif; font-size: 14px; color: #7c6222;
+  margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between;
+}
+.sticky-input {
+  width: 100%; border: none; background: transparent; color: #463513;
+  font-family: "Gaegu", "Pretendard", cursive; font-size: 19px; font-weight: 700;
+  line-height: 1.45; resize: none; min-height: 54px; outline: none;
+}
+
+.side-panel { display: grid; gap: 16px; min-width: 0; }
+.panel { background: var(--paper); border: 2px solid var(--line); border-radius: 22px; padding: 18px; box-shadow: var(--shadow-sm); min-width: 0; }
+.panel-title {
+  margin: 0 0 12px; font-family: "Jua", "Pretendard", sans-serif; font-size: 17px; font-weight: 400;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.panel-title span.meta { font-family: "Pretendard", sans-serif; font-size: 12px; font-weight: 600; color: var(--muted); }
+
+.kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.kpi { background: var(--paper-soft); border: 1.5px dashed var(--line); border-radius: 14px; padding: 11px; }
+.kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 3px; }
+.kpi-val { font-family: "Jua", "Pretendard", sans-serif; font-size: 18px; font-variant-numeric: tabular-nums; }
+
+.pick-box {
+  margin-top: 12px; padding: 11px 13px; border-radius: 16px;
+  background: var(--accent-soft); font-size: 14px; font-weight: 700;
+  display: none; align-items: center; justify-content: space-between; gap: 10px;
+}
+.pick-box.show { display: flex; }
+.pick-box strong { color: var(--accent-dark); font-family: "Jua", "Pretendard", sans-serif; font-size: 17px; }
+
+.preset-list { display: grid; gap: 8px; }
+.preset-btn {
+  width: 100%; min-height: 50px; border-radius: 16px; border: 1.8px dashed var(--line);
+  background: #fffdf8; color: var(--ink); font-family: inherit; padding: 10px 12px;
+  cursor: pointer; display: flex; align-items: center; justify-content: space-between; text-align: left;
+}
+.preset-btn.active { border-style: solid; border-color: var(--accent); background: var(--accent-soft); }
+.preset-btn .pname { font-size: 14px; font-weight: 800; }
+.preset-btn .pdesc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.preset-btn .pamt { font-family: "Jua", "Pretendard", sans-serif; font-size: 14px; color: var(--accent-dark); margin-left: 8px; flex-shrink: 0; }
+
+.art-row { display: grid; grid-template-columns: 64px 1fr auto; gap: 10px; margin-bottom: 10px; align-items: center; }
+.gacha-mini-wrap {
+  width: 64px; height: 72px; border-radius: 12px; overflow: hidden;
+  border: 2px solid var(--accent); background: #fffdf8;
+  box-shadow: 0 3px 10px rgba(84, 58, 38, 0.14); flex-shrink: 0;
+}
+.gacha-mini-wrap canvas { width: 100%; height: 100%; display: block; object-fit: cover; }
+.cycle-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
+.cycle-chip {
+  min-height: 36px; padding: 0 4px; border-radius: 10px;
+  border: 1.5px solid var(--line); background: #fffdf8; color: var(--ink);
+  font-family: "Pretendard", sans-serif; font-size: 11.5px; font-weight: 700; cursor: pointer;
+}
+.cycle-chip.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-dark); }
+.gacha-meta {
+  background: var(--paper-soft); border: 1.5px dashed var(--line); border-radius: 14px;
+  padding: 9px 11px; font-size: 12.5px; font-weight: 700; min-width: 0;
+}
+.gacha-rarity {
+  display: inline-block; padding: 2px 7px; border-radius: 99px; font-size: 11px; font-weight: 800;
+  margin-right: 5px; color: #fff; background: var(--accent);
+}
+.gacha-rarity.rare { background: #4f82c4; }
+.gacha-rarity.epic { background: #9452bd; }
+.gacha-rarity.legend { background: linear-gradient(90deg, #e09c1a, #e86b43); }
+.gacha-title { margin-top: 3px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.theme-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+
+.check-box {
+  padding: 9px 11px; border-radius: 12px; font-size: 12px; font-weight: 700;
+  margin-bottom: 10px; display: none; line-height: 1.4;
+}
+.check-box.ok { display: block; background: var(--verified-soft); color: var(--verified); border: 1.5px solid rgba(47,125,77,.25); }
+.check-box.warn { display: block; background: #fff3d6; color: #8c5a00; border: 1.5px solid #e6c26e; }
+.check-box.fail { display: block; background: #fdf0f1; color: #a63d4a; border: 1.5px solid #ecc6cb; }
+
+.badge-shelf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.badge-item {
+  border-radius: 14px; border: 1.5px dashed var(--line); background: var(--paper-soft);
+  padding: 9px 6px; text-align: center; opacity: 0.48; filter: grayscale(0.8);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.badge-item.earned {
+  opacity: 1; filter: none; border-style: solid; border-color: var(--accent);
+  background: linear-gradient(180deg, #fffdf4, var(--accent-soft));
+  box-shadow: 0 4px 10px rgba(84, 58, 38, 0.12);
+}
+.badge-ico { font-size: 22px; line-height: 1.1; }
+.badge-name { font-family: "Jua", "Pretendard", sans-serif; font-size: 11.5px; color: var(--ink); margin-top: 3px; }
+.badge-req { font-size: 10px; color: var(--muted); font-weight: 700; margin-top: 1px; }
+
+.theme-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.theme-chip {
+  min-height: 48px; border-radius: 14px; border: 2px solid var(--line); background: #fffdf8;
+  color: var(--ink); font-family: "Gaegu", "Pretendard", cursive; font-size: 14px; font-weight: 700;
+  cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 6px 4px;
+}
+.theme-chip .dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,.18); }
+.theme-chip.active { border-color: var(--accent); background: var(--accent-soft); }
+
+.history-list { display: grid; gap: 8px; max-height: 260px; overflow-y: auto; }
+.history-item {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+  background: var(--paper-soft); border-radius: 14px; font-size: 13px; border: 1px dashed var(--line); cursor: pointer;
+}
+.history-thumb { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; border: 1.5px solid #fff; flex-shrink: 0; background: var(--accent-soft); }
+.history-meta { flex: 1; min-width: 0; }
+.history-meta .h-top { font-weight: 800; color: var(--ink); }
+.history-meta .h-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.history-right { text-align: right; flex-shrink: 0; }
+.history-right .h-amt { font-family: "Jua", "Pretendard", sans-serif; font-size: 14px; color: var(--verified); }
+.history-right .h-date { font-size: 11px; color: var(--muted); }
+
+.empty-msg {
+  font-family: "Gaegu", "Pretendard", cursive; font-size: 17px; color: var(--muted);
+  text-align: center; padding: 16px 8px; background: var(--paper-soft);
+  border: 1.5px dashed var(--line); border-radius: 14px;
+}
+
+/* Modals */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(45, 32, 24, 0.58);
+  display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+}
+.modal-backdrop.open { display: flex; }
+
+.modal {
+  width: 100%; max-width: 430px; max-height: 92vh; overflow-y: auto;
+  background: var(--paper); color: var(--ink);
+  border-radius: 26px; border: 2px solid var(--line);
+  padding: 20px 18px 18px; box-shadow: 0 24px 60px rgba(0,0,0,.3);
+}
+.modal h3 { margin: 0 0 4px; font-family: "Jua", "Pretendard", sans-serif; font-size: 21px; font-weight: 400; }
+.modal p { margin: 0 0 10px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+
+.tile-progress-card {
+  background: var(--paper-soft); border: 1.5px dashed var(--line); border-radius: 14px;
+  padding: 10px 12px; margin-bottom: 12px;
+}
+.tp-row { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; margin-bottom: 6px; }
+.tp-bar { height: 10px; background: #fff; border-radius: 99px; overflow: hidden; border: 1px solid var(--line); }
+.tp-fill { height: 100%; background: var(--verified); border-radius: 99px; transition: width 0.25s ease; }
+
+.dep-list { display: grid; gap: 7px; margin-bottom: 12px; max-height: 160px; overflow-y: auto; }
+.dep-item {
+  display: flex; align-items: center; gap: 8px; padding: 7px 9px;
+  background: #fffdf8; border: 1px solid var(--line); border-radius: 12px; font-size: 12.5px;
+}
+.dep-item img { width: 34px; height: 34px; border-radius: 8px; object-fit: cover; border: 1px solid var(--line); flex-shrink: 0; }
+.dep-item .d-info { flex: 1; min-width: 0; }
+.dep-item .d-amt { font-weight: 800; color: var(--verified); }
+.dep-item .d-meta { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dep-del {
+  min-width: 34px; height: 34px; border-radius: 10px; border: 1px solid #ecc6cb;
+  background: #fdf0f1; color: #a63d4a; font-size: 12px; font-weight: 800; cursor: pointer;
+}
+
+.quick-amts { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.qbtn {
+  min-height: 36px; padding: 0 10px; border-radius: 10px;
+  border: 1.5px solid var(--line); background: #fffdf8; color: var(--ink);
+  font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+}
+
+.upload-box {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 5px; padding: 14px 10px; border-radius: 16px;
+  border: 2px dashed var(--accent); background: var(--accent-soft);
+  color: var(--accent-dark); font-weight: 700; font-size: 13.5px;
+  text-align: center; cursor: pointer; margin-bottom: 10px;
+}
+.upload-box input[type="file"] { display: none; }
+
+.proof-preview {
+  width: 100%; max-height: 170px; object-fit: contain;
+  border-radius: 12px; border: 2px solid #fff; background: #1e1916;
+  margin-bottom: 10px; display: none;
+}
+.proof-preview.show { display: block; }
+
+.field { margin-bottom: 10px; }
+.field label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 4px; }
+.field input, .field select {
+  width: 100%; min-height: 44px; border-radius: 13px;
+  border: 1.8px solid var(--line); background: #fffdf8;
+  color: var(--ink); font-family: inherit; font-size: 15px; padding: 0 12px;
+}
+
+.modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+
+/* Collector Dex Modal */
+.rank-banner {
+  background: linear-gradient(135deg, #fff6df, var(--accent-soft));
+  border: 2px solid var(--accent); border-radius: 16px;
+  padding: 13px 14px; text-align: center; margin-bottom: 12px;
+}
+.rank-big { font-family: "Jua", "Pretendard", sans-serif; font-size: 26px; color: var(--accent-dark); }
+.rank-sub { font-size: 11.5px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+.dex-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; max-height: 240px; overflow-y: auto; padding-right: 2px; }
+.dex-card {
+  background: #fffdf8; border: 1.5px solid var(--line); border-radius: 12px;
+  overflow: hidden; text-align: center; padding-bottom: 6px; cursor: pointer;
+}
+.dex-card canvas { width: 100%; aspect-ratio: 750 / 840; display: block; object-fit: cover; }
+.dex-card-meta { font-size: 11px; font-weight: 800; color: var(--ink); padding: 5px 5px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dex-card-sub { font-size: 10px; color: var(--muted); font-weight: 700; }
+.dex-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.dex-badge-pill {
+  padding: 4px 8px; border-radius: 99px; font-size: 11px; font-weight: 700;
+  border: 1.5px solid var(--accent); background: var(--accent-soft); color: var(--ink);
+}
+.dex-badge-pill.off { border-style: dashed; border-color: var(--line); background: var(--paper-soft); color: var(--muted); opacity: 0.55; }
+.privacy-toggle {
+  display: inline-flex; align-items: center; gap: 5px; margin-top: 8px;
+  padding: 6px 11px; border-radius: 99px; border: 1.5px solid var(--line);
+  background: #fffdf8; font-size: 12px; font-weight: 700; color: var(--ink); cursor: pointer;
+}
+.privacy-toggle.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-dark); }
+
+.toast {
+  position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(20px);
+  background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px;
+  font-family: "Jua", "Pretendard", sans-serif; font-size: 14px;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 200; white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 150; }
+
+/* ── Apps in Toss WebView 보정: 세이프 에어리어 · 핀치 확대 금지 · 바운스 방지 ── */
+html { -webkit-text-size-adjust: 100%; overscroll-behavior: none; touch-action: manipulation; }
+html, body { max-width: 100%; overflow-x: hidden; }
+body {
+  padding-top: calc(20px + env(safe-area-inset-top));
+  padding-left: calc(14px + env(safe-area-inset-left));
+  padding-right: calc(14px + env(safe-area-inset-right));
+  padding-bottom: calc(32px + env(safe-area-inset-bottom));
+}
+@media (min-width: 820px) {
+  body {
+    padding-top: calc(32px + env(safe-area-inset-top));
+    padding-left: calc(24px + env(safe-area-inset-left));
+    padding-right: calc(24px + env(safe-area-inset-right));
+    padding-bottom: calc(44px + env(safe-area-inset-bottom));
+  }
+}
+.modal-backdrop {
+  padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+}
+/* 도감·개인정보 모달 시트 (원본에 .modal-sheet 스타일이 빠져 있어 .modal 과 같은 모양으로 맞춤) */
+.modal-sheet {
+  width: 100%; max-width: 430px; max-height: 88vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  background: var(--paper); color: var(--ink);
+  border-radius: 26px; border: 2px solid var(--line);
+  padding: 20px 18px calc(18px + env(safe-area-inset-bottom)); box-shadow: 0 24px 60px rgba(0,0,0,.3);
+}
+.modal-title { margin: 0 0 4px; font-family: "Jua", "Pretendard", sans-serif; font-size: 21px; font-weight: 400; }
+.modal-sub { margin: 0 0 10px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+.toast { max-width: calc(100vw - 32px); white-space: normal; text-align: center; line-height: 1.35; }
+.toss-foot { max-width: 980px; margin: 4px auto 0; text-align: center; font-size: 12px; color: var(--muted); line-height: 1.55; }
+.toss-foot .foot-link {
+  border: 0; background: none; padding: 6px 8px; min-height: 40px; font: inherit; font-weight: 700;
+  color: var(--accent-dark); text-decoration: underline; text-underline-offset: 2px; cursor: pointer;
+}
+.policy { font-size: 13.5px; line-height: 1.62; color: var(--ink); }
+.policy h1 { font-size: 19px; margin: 0 0 2px; }
+.policy .meta { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+.policy h2 { font-size: 14px; margin: 14px 0 4px; color: var(--accent-dark); }
+.policy p { margin: 0 0 8px; font-size: 13.5px; color: var(--ink); }
+.policy ul { margin: 4px 0 8px; padding-left: 18px; }
+.policy li { margin: 2px 0; font-size: 13.5px; }
+.policy section { border-top: 1.5px dashed var(--line); padding-top: 10px; }
+.policy section:first-of-type { border-top: 0; padding-top: 0; }
+.policy code { background: var(--paper-soft); border: 1px solid var(--line); border-radius: 6px; padding: 0 4px; font-size: 12px; word-break: break-all; }
+/* 모바일 좁은 화면 보정: 상단 브랜드와 버튼 3개가 한 줄에 눌려 제목이 세로로 찢어지던 것 */
+@media (max-width: 700px) {
+  .topbar { flex-direction: column; align-items: stretch; gap: 10px; }
+  .brand { font-size: 27px; }
+  .brand-sub { font-size: 14px; }
+  .top-actions { width: 100%; }
+  .top-actions .pill-btn { flex: 1 1 0; min-width: 0; padding: 0 8px; white-space: nowrap; }
+  .gacha-title { white-space: normal; line-height: 1.25; word-break: keep-all; }
+}
+/* 문구가 단어 중간에서 잘리지 않게(인증 건수는 한 줄 고정) */
+.proof-banner { word-break: keep-all; }
+.proof-banner > span:last-child { white-space: nowrap; flex-shrink: 0; }
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand-wrap">
+      <h1 class="brand" style="word-break:keep-all;line-height:1.15;">2027 다꾸<br>저축 퍼즐</h1>
+      <p class="brand-sub">분할 입금 가능 · 납부 %만큼 5,400종 랜덤 캐릭터가 열려요!</p>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="pill-btn" id="dexBtn">📚 도감</button>
+      <button type="button" class="pill-btn" id="shareBtn">인스타 카드</button>
+      <button type="button" class="pill-btn" id="soundBtn">소리 ON</button>
+    </div>
+  </header>
+
+  <div class="diary-wrap">
+    <div class="tape left"></div>
+    <div class="tape right"></div>
+    <main class="sheet">
+      <div class="holes" aria-hidden="true">
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div>
+      </div>
+
+      <div class="sheet-inner">
+        <div class="sheet-head">
+          <div>
+            <h2 class="title-sticker" id="goalTitle">1,000만 원 저축 챌린지</h2>
+            <p class="goal-note" id="goalNote">1~45칸 · 큰 금액은 분할 입금 가능 (완주 1,035만 원)</p>
+          </div>
+          <div class="pct-sticker" id="pctBadge">0%</div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="progress-count" id="progressCount">0/45</div>
+        </div>
+
+        <div class="hero-stats">
+          <div class="saved-big">누적 <span id="savedAmount">0원</span></div>
+          <div class="remain-text" id="remainText">목표까지 1,035만 원</div>
+        </div>
+
+        <div class="proof-banner">
+          <span>실 입금 캡처 필수 · 분할 납부 시 %만큼만 오픈!</span>
+          <span id="proofBadgeCount">인증 0건</span>
+        </div>
+
+        <div class="week-strip" id="weekStrip" aria-label="이번 주 요일별 인증">
+          <div class="week-cell" data-day="1">월</div>
+          <div class="week-cell" data-day="2">화</div>
+          <div class="week-cell" data-day="3">수</div>
+          <div class="week-cell" data-day="4">목</div>
+          <div class="week-cell" data-day="5">금</div>
+          <div class="week-cell" data-day="6">토</div>
+          <div class="week-cell" data-day="0">일</div>
+        </div>
+
+        <!-- Puzzle Board hiding Procedural 5,400+ Collectible Character -->
+        <div class="puzzle-frame">
+          <div class="puzzle-art" aria-hidden="true">
+            <canvas id="charCanvas" width="750" height="840" style="width:100%;height:100%;object-fit:cover;display:block;"></canvas>
+          </div>
+          <div class="stamp-grid" id="stampGrid" role="group" aria-label="퍼즐 저축 칸 목록"></div>
+        </div>
+        <p class="puzzle-hint">큰 금액 칸도 <strong>쪼개서 입금</strong>하면 낸 %만큼씩 나만의 <strong>5,400종 랜덤 캐릭터</strong>가 열려요!</p>
+
+        <div class="quote-box">
+          <p class="sheet-quote" id="quoteMain">첫 <strong>입금 캡처</strong>를 올려 강아지를 만나 보세요!</p>
+          <p class="sheet-quote-sub" id="quoteSub">완료된 조각마다 날짜도 같이 예쁘게 찍혀요.</p>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="btn btn-primary" id="randomBtn">오늘 칸 뽑기</button>
+          <button type="button" class="btn" id="customBtn">목표 바꾸기</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <aside class="side-panel">
+    <section class="sticky-note">
+      <div class="sticky-label">
+        <span>2027 나의 다짐 메모</span>
+        <span style="font-family:Pretendard,sans-serif;font-size:11px;opacity:.75;">자동 저장</span>
+      </div>
+      <textarea class="sticky-input" id="memoInput" maxlength="90" placeholder="예: 45만 원 칸도 쪼개서 모아 강아지 완성하자!"></textarea>
+    </section>
+
+    <section class="panel">
+      <h3 class="panel-title">퍼즐 현황 <span class="meta" id="todayLabel"></span></h3>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-label">완주한 조각</div><div class="kpi-val" id="kpiCount">0 / 45</div></div>
+        <div class="kpi"><div class="kpi-label">진행 중인 칸</div><div class="kpi-val" id="kpiPartial">0칸</div></div>
+        <div class="kpi"><div class="kpi-label">이번 주 인증</div><div class="kpi-val" id="kpiWeek">0 / 7요일</div></div>
+        <div class="kpi"><div class="kpi-label">연말까지 주당</div><div class="kpi-val" id="kpiWeekly">약 20만 원</div></div>
+      </div>
+      <div class="pick-box" id="pickBox">
+        <div>오늘 추천: <strong id="pickText">15만 원</strong></div>
+        <button type="button" class="btn btn-verified" id="pickStampBtn" style="min-height:40px;font-size:14px;padding:0 12px;">입금 추가</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3 class="panel-title">수집 뱃지 <span class="meta" id="streakLabel">0/15 · 0일 연속</span></h3>
+      <div class="badge-shelf" id="badgeShelf"></div>
+    </section>
+
+    <section class="panel">
+      <h3 class="panel-title">내 캐릭터 (5,400종) & 노트 꾸미기</h3>
+      <div class="art-row">
+        <div class="gacha-mini-wrap"><canvas id="gachaMiniCanvas" width="750" height="840"></canvas></div>
+        <div class="gacha-meta">
+          <div><span id="gachaRarity" class="gacha-rarity">일반</span><span id="gachaSerial">#0001</span></div>
+          <div class="gacha-title" id="gachaName">밀크티 베레모 강아지</div>
+        </div>
+        <button type="button" class="btn btn-primary" id="rerollBtn" style="min-height:46px;font-size:13.5px;padding:0 12px;">🎲 새로 뽑기</button>
+      </div>
+      <div style="font-size:12px;font-weight:700;color:var(--muted);margin:10px 0 4px;">내 저축 주기 (연속·팩폭 뱃지 기준)</div>
+      <div class="cycle-row" id="cycleRow">
+        <button type="button" class="cycle-chip active" data-cycle="1">매일</button>
+        <button type="button" class="cycle-chip" data-cycle="3">3일</button>
+        <button type="button" class="cycle-chip" data-cycle="7">주 1회</button>
+        <button type="button" class="cycle-chip" data-cycle="14">격주</button>
+        <button type="button" class="cycle-chip" data-cycle="30">월 1회</button>
+      </div>
+      <button type="button" class="privacy-toggle on" id="hideAmtBtn">🔒 인스타 카드 금액 숨김 (날짜만 표시)</button>
+      <div class="theme-row" id="themeRow" style="margin-top:10px;">
+        <button type="button" class="theme-chip active" data-theme="latte"><span class="dot" style="background:#a66c46"></span>라떼</button>
+        <button type="button" class="theme-chip" data-theme="berry"><span class="dot" style="background:#d46a84"></span>딸기</button>
+        <button type="button" class="theme-chip" data-theme="matcha"><span class="dot" style="background:#68945e"></span>말차</button>
+        <button type="button" class="theme-chip" data-theme="blueberry"><span class="dot" style="background:#5e82c4"></span>블루</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3 class="panel-title">챌린지 바꾸기</h3>
+      <div class="preset-list" id="presetList"></div>
+    </section>
+
+    <section class="panel">
+      <h3 class="panel-title">실 입금 내역 <button type="button" class="btn btn-danger" id="resetBtn" style="min-height:36px;font-size:13px;padding:0 10px;">초기화</button></h3>
+      <div class="history-list" id="historyList">
+        <div class="empty-msg">아직 첨부한 입금 내역이 없어요.</div>
+      </div>
+    </section>
+  </aside>
+</div>
+
+<footer class="toss-foot">
+  <button type="button" class="foot-link" id="privacyBtn">개인정보처리방침</button>
+  <p style="margin:2px 0 0;">입금 기록·캡처 사진은 내 기기(토스 앱 안 미니앱 저장소)에만 저장되고 외부로 전송되지 않아요.</p>
+</footer>
+
+<!-- Partial Deposit + Proof Photo Modal -->
+<div class="modal-backdrop" id="proofModal">
+  <div class="modal">
+    <h3 id="proofModalTitle">45번 칸 · 45만 원</h3>
+    <p id="proofModalSub">분할 납부 가능! 낸 만큼만 퍼즐이 열려요.</p>
+
+    <div class="tile-progress-card">
+      <div class="tp-row">
+        <span id="tpPaidText">납부 0원 / 45만 원</span>
+        <span id="tpPctText" style="color:var(--verified)">0%</span>
+      </div>
+      <div class="tp-bar"><div class="tp-fill" id="tpFill" style="width:0%"></div></div>
+    </div>
+
+    <div class="dep-list" id="depList"></div>
+
+    <div id="addDepositSection">
+      <div class="field">
+        <label for="depAmount">이번에 입금한 금액 (원)</label>
+        <div class="quick-amts" id="quickAmts"></div>
+        <input type="number" id="depAmount" min="1000" step="1000" placeholder="예: 100000" />
+      </div>
+
+      <label class="upload-box">
+        <span id="uploadText">실 입금 캡처 사진 첨부 (필수)</span>
+        <span style="font-size:11.5px;font-weight:500;opacity:.85;">갤러리 선택 또는 바로 촬영</span>
+        <input type="file" id="proofFile" accept="image/*" />
+      </label>
+      <img id="proofPreview" class="proof-preview" alt="입금 내역 미리보기" />
+      <div id="proofCheckBox" class="check-box"></div>
+
+      <div class="field">
+        <label for="proofDate">입금 날짜</label>
+        <input type="date" id="proofDate" />
+      </div>
+      <div class="field">
+        <label for="proofNote">한 줄 메모 (선택)</label>
+        <input type="text" id="proofNote" maxlength="30" placeholder="예: 토스 이체, 1차 분할 납부" />
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn" id="proofCancel">닫기</button>
+      <button type="button" class="btn btn-verified" id="proofSave">입금 추가하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Custom goal modal -->
+<div class="modal-backdrop" id="customModal">
+  <div class="modal">
+    <h3>내 저축 퍼즐 만들기</h3>
+    <p>목표 금액만 적으면 칸 수에 맞춰 알아서 쪼개 드려요!</p>
+    <div class="field"><label for="customName">제목</label><input id="customName" type="text" maxlength="20" placeholder="예: 유럽 여행 자금" /></div>
+    <div class="field">
+      <label for="customGoal">목표 금액 (원)</label>
+      <div class="quick-amts" id="goalQuickAmts">
+        <button type="button" class="qbtn" data-goal="500000">50만</button>
+        <button type="button" class="qbtn" data-goal="1000000">100만</button>
+        <button type="button" class="qbtn" data-goal="3000000">300만</button>
+        <button type="button" class="qbtn" data-goal="5000000">500만</button>
+        <button type="button" class="qbtn" data-goal="10000000">1,000만</button>
+      </div>
+      <input id="customGoal" type="number" min="10000" step="10000" value="1000000" placeholder="예: 3000000" />
+    </div>
+    <div class="field">
+      <label for="customMode">나누는 방식</label>
+      <select id="customMode">
+        <option value="auto_seq">점점 크게 자동 분할 (1, 2, 3… 비율)</option>
+        <option value="auto_even">똑같이 자동 분할 (균등 금액)</option>
+      </select>
+    </div>
+    <div class="field"><label for="customCount">퍼즐 칸 수 (10 ~ 100)</label><input id="customCount" type="number" min="10" max="100" value="25" /></div>
+    <p id="customPreview" style="margin-bottom:8px;color:var(--accent-dark);font-weight:700;"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="customCancel">닫기</button>
+      <button type="button" class="btn btn-primary" id="customSave">퍼즐 생성</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reset confirm modal -->
+<div class="modal-backdrop" id="resetModal">
+  <div class="modal">
+    <h3>이 저축 퍼즐을 초기화할까요?</h3>
+    <p>현재 챌린지의 모든 분할 입금 기록과 사진이 지워져요.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="resetCancel">취소</button>
+      <button type="button" class="btn btn-danger" id="resetConfirm">초기화</button>
+    </div>
+  </div>
+</div>
+
+<!-- Collector Dex Modal (모은 캐릭터 + 획득 뱃지 + 상위 %) -->
+<div class="modal-backdrop" id="dexModal" role="dialog" aria-modal="true" aria-labelledby="dexTitle">
+  <div class="modal-sheet">
+    <h2 class="modal-title" id="dexTitle">📚 내 도감 & 랭킹</h2>
+    <p class="modal-sub">모은 캐릭터와 뱃지, 도전 점수 기준 예상 순위예요.</p>
+    <div class="rank-banner">
+      <div class="rank-big" id="dexRankBig">상위 99%</div>
+      <div class="rank-sub" id="dexRankSub">도전 점수 0점 · 예상 순위 (기기 내 기준)</div>
+    </div>
+    <div style="font-size:12.5px;font-weight:800;color:var(--ink);margin-bottom:6px;">내 캐릭터 컬렉션 <span id="dexCharCount" style="color:var(--muted);font-weight:700;"></span></div>
+    <div class="dex-grid" id="dexGrid"></div>
+    <div style="font-size:12.5px;font-weight:800;color:var(--ink);margin:12px 0 4px;">획득한 뱃지 <span id="dexBadgeCount" style="color:var(--muted);font-weight:700;"></span></div>
+    <div class="dex-badges" id="dexBadges"></div>
+    <div class="modal-actions" style="margin-top:14px;">
+      <button type="button" class="btn btn-primary" id="dexCloseBtn" style="flex:1;">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 개인정보처리방침 (토스 미니앱 안에서 바로 보기 — privacy.html 본문을 그대로 불러온다) -->
+<div class="modal-backdrop" id="privacyModal" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
+  <div class="modal-sheet">
+    <h2 class="modal-title" id="privacyTitle">🔒 개인정보처리방침</h2>
+    <p class="modal-sub">서버 없이 내 기기 안에서만 동작해요.</p>
+    <div class="policy" id="privacyBody"><p>불러오는 중…</p></div>
+    <div class="modal-actions" style="margin-top:14px;">
+      <button type="button" class="btn btn-primary" id="privacyCloseBtn" style="flex:1;grid-column:1 / -1;">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<a id="downloadLink" style="display:none"></a>
+
+<!-- Apps in Toss SDK 3.x 어댑터 — 빌드용 브리지(window.AppsInTossBridge)가 있으면 SDK 3.x로,
+     없으면 표준 웹 API로 동작한다. (토스 밖 브라우저에서도 그대로 열린다) -->
+<script>
+window.SVToss = (function () {
+  function bridge() {
+    var b = window.AppsInTossBridge;
+    return (b && typeof b === "object") ? b : null;
+  }
+  function hasSDK() { return !!bridge(); }
+  function isTossWebView() { return !!(bridge() || window.__appsInTossConstants || window.ReactNativeWebView); }
+  function pickPhoto() {
+    var b = bridge();
+    if (!b || typeof b.pickPhoto !== "function") return Promise.reject(new Error("NO_BRIDGE"));
+    return b.pickPhoto();
+  }
+  function savePng(dataUrl, fileName) {
+    var b = bridge();
+    if (b && typeof b.savePng === "function") return b.savePng(dataUrl, fileName);
+    return Promise.reject(new Error("NO_BRIDGE"));
+  }
+  function onBack(handler) {
+    var b = bridge();
+    if (b && typeof b.onBack === "function") return b.onBack(handler);
+    return null;
+  }
+  function close() {
+    var b = bridge();
+    if (b && typeof b.close === "function") return b.close();
+    return Promise.resolve();
+  }
+  return { hasSDK: hasSDK, isTossWebView: isTossWebView, pickPhoto: pickPhoto, savePng: savePng, onBack: onBack, close: close };
+})();
+</script>
+
+<script>
+(function () {
+  const PRESETS = [
+    { id: "p1035", title: "1,000만 원 저축 챌린지", mode: "seq", count: 45, unit: 10000, cols: 5 },
+    { id: "p505",  title: "505만 원 매일 저축", mode: "seq", count: 100, unit: 1000, cols: 10 },
+    { id: "p103",  title: "100만 원 가벼운 시작", mode: "seq", count: 45, unit: 1000, cols: 5 },
+    { id: "p300",  title: "300만 원 월 10만 원 × 30", mode: "fixed", count: 30, unit: 100000, cols: 6 }
+  ];
+
+  const META_KEY = "sv_meta_active";
+  const THEME_KEY = "sv_meta_theme";
+  const CHAR_SEED_KEY = "sv_meta_char_seed";
+  const SOUND_KEY = "sv_meta_sound";
+  const CUSTOM_KEY = "sv_meta_custom";
+  const MEMO_KEY = "sv_memo";
+
+  let activeId = localStorage.getItem(META_KEY) || "p1035";
+  let theme = localStorage.getItem(THEME_KEY) || "latte";
+  let charSeed = Number(localStorage.getItem(CHAR_SEED_KEY) || 421);
+  if (!Number.isFinite(charSeed) || charSeed < 1) charSeed = 421;
+  const REROLL_CNT_KEY = "sv_meta_reroll_cnt";
+  const CYCLE_KEY = "sv_meta_cycle_days";
+  const HIDE_AMT_KEY = "sv_meta_hide_amt";
+  const COLLECTION_KEY = "sv_meta_collection";
+  let rerollCount = Number(localStorage.getItem(REROLL_CNT_KEY) || 0);
+  let cycleDays = Number(localStorage.getItem(CYCLE_KEY) || 1);
+  if ([1, 3, 7, 14, 30].indexOf(cycleDays) === -1) cycleDays = 1;
+  let hideAmt = localStorage.getItem(HIDE_AMT_KEY) !== "0"; // default ON for privacy!
+  let collection = [];
+  try { collection = JSON.parse(localStorage.getItem(COLLECTION_KEY) || "[]"); } catch { collection = []; }
+  if (!Array.isArray(collection)) collection = [];
+  const CYCLE_LABELS = { 1: "매일", 3: "3일", 7: "주 1회", 14: "격주", 30: "월 1회" };
+  let soundOn = localStorage.getItem(SOUND_KEY) !== "0";
+  let customPreset = null;
+  let pickedIdx = null;
+  let modalCheckPass = false;
+
+  /* ── 뒤로가기 = 열린 모달 닫기, 맨 처음 화면에서 뒤로가기 = 미니앱 종료 ── */
+  const MODAL_IDS = ["proofModal", "customModal", "resetModal", "dexModal", "privacyModal"];
+  function openedModalId() {
+    for (let k = 0; k < MODAL_IDS.length; k++) {
+      const el = $(MODAL_IDS[k]);
+      if (el && el.classList.contains("open")) return MODAL_IDS[k];
+    }
+    return "";
+  }
+  function openModal(id) {
+    const el = $(id);
+    if (!el || el.classList.contains("open")) return;
+    el.classList.add("open");
+    try { history.pushState({ svModal: id }, ""); } catch (_) {}
+  }
+  function closeModal(id, fromHistory) {
+    const el = $(id);
+    if (!el || !el.classList.contains("open")) return;
+    el.classList.remove("open");
+    if (!fromHistory && history.state && history.state.svModal === id) {
+      try { history.back(); } catch (_) {}
+    }
+  }
+  function closeTopModalFromBack() {
+    const id = openedModalId();
+    if (!id) return false;
+    closeModal(id, true);
+    return true;
+  }
+  window.addEventListener("popstate", () => { closeTopModalFromBack(); });
+
+  // === Procedural 5,400+ Collectible Character Engine ===
+  const SPECIES = [
+    { id: "puppy", name: "강아지" },
+    { id: "bunny", name: "토끼" },
+    { id: "bear", name: "곰돌이" },
+    { id: "cat", name: "고양이" },
+    { id: "fox", name: "여우" },
+    { id: "penguin", name: "펭귄" }
+  ];
+  const PALETTES = [
+    { name: "밀크티", fur: "#f0b974", ear: "#c9823c", cream: "#fff6e6", ink: "#5e3a20" },
+    { name: "딸기우유", fur: "#f7b5c4", ear: "#dc8299", cream: "#fff4f7", ink: "#693643" },
+    { name: "말차라떼", fur: "#b2cf9c", ear: "#7da068", cream: "#f6faf0", ink: "#3c5432" },
+    { name: "블루베리", fur: "#a6bce6", ear: "#728ec4", cream: "#f2f6ff", ink: "#314266" },
+    { name: "초코쿠키", fur: "#b88a68", ear: "#875c3e", cream: "#f8ede0", ink: "#4a301e" },
+    { name: "크림치즈", fur: "#fff4df", ear: "#e6c9a2", cream: "#ffffff", ink: "#69503b" }
+  ];
+  const HATS = [
+    { id: "beret", name: "베레모" },
+    { id: "ribbon", name: "왕리본" },
+    { id: "crown", name: "황금왕관" },
+    { id: "flower", name: "꽃화관" },
+    { id: "sprout", name: "새싹" }
+  ];
+  const PROPS = [
+    { id: "jar", name: "동전병" },
+    { id: "heart", name: "하트" },
+    { id: "star", name: "별" },
+    { id: "scarf", name: "목도리" },
+    { id: "bowtie", name: "보타이" }
+  ];
+  const BGS = [
+    { name: "봄 꽃밭", top: "#ffe4c4", mid: "#fff6db", m1: "#9ad69a", m2: "#70b87a", night: false },
+    { name: "노을 구름", top: "#ffb299", mid: "#ffd8c4", m1: "#9dc29b", m2: "#6b9972", night: false },
+    { name: "밤하늘 별빛", top: "#283766", mid: "#4b5d99", m1: "#4e7060", m2: "#355245", night: true },
+    { name: "바닷가", top: "#a6e0f7", mid: "#dcf6ff", m1: "#f5dfac", m2: "#e8ca89", night: false },
+    { name: "딸기 피크닉", top: "#ffd6e4", mid: "#fff2e6", m1: "#a6deae", m2: "#76b884", night: false },
+    { name: "눈송이 겨울", top: "#cfe0f5", mid: "#eef5ff", m1: "#f5f8fc", m2: "#dce6f2", night: false }
+  ];
+  const TOTAL_COMBOS = SPECIES.length * PALETTES.length * HATS.length * PROPS.length * BGS.length; // 5,400
+
+  function decodeChar(seed) {
+    const idx = ((Math.abs(Math.floor(seed)) - 1) % TOTAL_COMBOS);
+    let n = idx;
+    const sp = n % SPECIES.length; n = Math.floor(n / SPECIES.length);
+    const pa = n % PALETTES.length; n = Math.floor(n / PALETTES.length);
+    const ha = n % HATS.length; n = Math.floor(n / HATS.length);
+    const pr = n % PROPS.length; n = Math.floor(n / PROPS.length);
+    const bg = n % BGS.length;
+    // Deterministic rarity score
+    const h = (idx * 2654435761) >>> 0;
+    const r = h % 100;
+    const rarity = r < 5 ? { id: "legend", label: "전설 SSR" }
+                 : r < 18 ? { id: "epic", label: "에픽 SR" }
+                 : r < 45 ? { id: "rare", label: "레어 R" }
+                 : { id: "common", label: "일반 N" };
+    return {
+      serial: String(idx + 1).padStart(4, "0"),
+      sp: SPECIES[sp], pa: PALETTES[pa], ha: HATS[ha], pr: PROPS[pr], bg: BGS[bg], rarity
+    };
+  }
+
+  function drawCharacterToCanvas(canvas, seed) {
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    const c = decodeChar(seed);
+    const cx = W / 2;
+
+    // 1. Sky gradient
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, c.bg.top);
+    g.addColorStop(0.65, c.bg.mid);
+    g.addColorStop(1, c.bg.m1);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    // 2. Halo / Moon
+    const halo = ctx.createRadialGradient(cx, 370, 30, cx, 370, 290);
+    halo.addColorStop(0, c.bg.night ? "rgba(255,244,186,0.38)" : "rgba(255,252,226,0.75)");
+    halo.addColorStop(1, "rgba(255,252,226,0)");
+    ctx.fillStyle = halo;
+    ctx.beginPath(); ctx.arc(cx, 370, 290, 0, Math.PI * 2); ctx.fill();
+
+    // 3. Clouds / Sparkles
+    if (!c.bg.night) {
+      ctx.fillStyle = "rgba(255,253,248,0.88)";
+      [[125,130,1],[620,155,1.1],[210,235,0.68],[560,260,0.65]].forEach(([x,y,s]) => {
+        ctx.beginPath(); ctx.ellipse(x, y, 62*s, 24*s, 0, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(x-20*s, y-16*s, 28*s, 24*s, 0, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(x+18*s, y-12*s, 26*s, 22*s, 0, 0, Math.PI*2); ctx.fill();
+      });
+    }
+    ctx.fillStyle = c.bg.night ? "#fff5b8" : "rgba(255,252,216,0.92)";
+    for (let k = 0; k < 20; k++) {
+      const sx = 45 + ((seed * 73 + k * 197) % (W - 90));
+      const sy = 45 + ((seed * 41 + k * 131) % 480);
+      const sr = 5 + (k % 7);
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - sr); ctx.lineTo(sx + sr*0.32, sy - sr*0.32);
+      ctx.lineTo(sx + sr, sy); ctx.lineTo(sx + sr*0.32, sy + sr*0.32);
+      ctx.lineTo(sx, sy + sr); ctx.lineTo(sx - sr*0.32, sy + sr*0.32);
+      ctx.lineTo(sx - sr, sy); ctx.lineTo(sx - sr*0.32, sy - sr*0.32);
+      ctx.closePath(); ctx.fill();
+    }
+
+    // 4. Meadow hills
+    ctx.fillStyle = c.bg.m1;
+    ctx.beginPath(); ctx.ellipse(cx, 760, 560, 200, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = c.bg.m2;
+    ctx.beginPath(); ctx.ellipse(cx, 845, 520, 200, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Flowers
+    if (!c.bg.night) {
+      [[90,655,13],[160,722,11],[650,665,14],[585,730,11],[245,755,10],[505,760,10]].forEach(([fx,fy,fs]) => {
+        ctx.fillStyle = "#fffaf2";
+        for (let a = 0; a < 5; a++) {
+          const ang = a * Math.PI * 2 / 5;
+          ctx.beginPath(); ctx.arc(fx + Math.cos(ang)*fs*0.85, fy + Math.sin(ang)*fs*0.85, fs*0.52, 0, Math.PI*2); ctx.fill();
+        }
+        ctx.fillStyle = "#ffd45c"; ctx.beginPath(); ctx.arc(fx, fy, fs*0.48, 0, Math.PI*2); ctx.fill();
+      });
+    }
+
+    // Ground shadow
+    ctx.fillStyle = "rgba(45,32,20,0.22)";
+    ctx.beginPath(); ctx.ellipse(cx, 678, 145, 30, 0, 0, Math.PI * 2); ctx.fill();
+
+    const p = c.pa;
+    ctx.lineWidth = 6; ctx.strokeStyle = p.ink;
+
+    // 5. Ears (species-specific!)
+    if (c.sp.id === "bunny") {
+      [-64, 64].forEach((dx) => {
+        ctx.fillStyle = p.fur; ctx.beginPath(); ctx.ellipse(cx + dx, 175, 42, 102, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#ffc4d4"; ctx.beginPath(); ctx.ellipse(cx + dx, 182, 22, 72, 0, 0, Math.PI*2); ctx.fill();
+      });
+    } else if (c.sp.id === "bear") {
+      [-108, 108].forEach((dx) => {
+        ctx.fillStyle = p.fur; ctx.beginPath(); ctx.arc(cx + dx, 222, 46, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = p.cream; ctx.beginPath(); ctx.arc(cx + dx, 224, 24, 0, Math.PI*2); ctx.fill();
+      });
+    } else if (c.sp.id === "cat" || c.sp.id === "fox") {
+      [-1, 1].forEach((sgn) => {
+        ctx.fillStyle = c.sp.id === "fox" ? p.ear : p.fur;
+        ctx.beginPath();
+        ctx.moveTo(cx + sgn*46, 232);
+        ctx.lineTo(cx + sgn*132, 148);
+        ctx.lineTo(cx + sgn*134, 286);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = c.sp.id === "fox" ? p.cream : "#ffc4d4";
+        ctx.beginPath();
+        ctx.moveTo(cx + sgn*66, 228);
+        ctx.lineTo(cx + sgn*118, 176);
+        ctx.lineTo(cx + sgn*118, 266);
+        ctx.closePath(); ctx.fill();
+      });
+    } else if (c.sp.id === "puppy") {
+      [-140, 140].forEach((dx) => {
+        ctx.fillStyle = p.ear; ctx.beginPath(); ctx.ellipse(cx + dx, 305, 42, 86, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+      });
+    }
+
+    // 6. Body & Paws
+    ctx.fillStyle = p.fur; ctx.beginPath(); ctx.ellipse(cx, 550, 114, 126, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = p.cream; ctx.beginPath(); ctx.ellipse(cx, 552, 68, 96, 0, 0, Math.PI*2); ctx.fill();
+    [-58, 58].forEach((dx) => {
+      ctx.fillStyle = c.sp.id === "penguin" ? "#f5b841" : p.cream;
+      ctx.beginPath(); ctx.ellipse(cx + dx, 658, 34, 24, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    });
+
+    // 7. Head
+    ctx.fillStyle = p.fur; ctx.beginPath(); ctx.ellipse(cx, 326, 148, 126, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = p.cream;
+    if (c.sp.id === "penguin") {
+      ctx.beginPath(); ctx.ellipse(cx, 340, 108, 94, 0, 0, Math.PI*2); ctx.fill();
+    } else {
+      ctx.beginPath(); ctx.ellipse(cx, 376, 76, 54, 0, 0, Math.PI*2); ctx.fill();
+    }
+
+    // 8. Eyes, Cheeks, Nose/Beak, Smile
+    [-90, 90].forEach((dx) => {
+      ctx.fillStyle = "rgba(255,158,180,0.72)";
+      ctx.beginPath(); ctx.ellipse(cx + dx, 360, 22, 12, 0, 0, Math.PI*2); ctx.fill();
+    });
+    [-58, 58].forEach((dx) => {
+      ctx.fillStyle = p.ink; ctx.beginPath(); ctx.arc(cx + dx, 326, 17, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.beginPath(); ctx.arc(cx + dx - 6, 320, 6, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + dx + 5, 332, 3, 0, Math.PI*2); ctx.fill();
+    });
+    if (c.sp.id === "penguin") {
+      ctx.fillStyle = "#f5b042"; ctx.strokeStyle = "#b07218"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(cx - 20, 352); ctx.lineTo(cx + 20, 352); ctx.lineTo(cx, 384); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.fillStyle = p.ink; ctx.beginPath(); ctx.ellipse(cx, 352, 13, 9, 0, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = "#ff859e"; ctx.strokeStyle = p.ink; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(cx, 366, 13, 0, Math.PI); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = p.ink; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(cx - 14, 362, 14, 0, Math.PI); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx + 14, 362, 14, 0, Math.PI); ctx.stroke();
+    }
+
+    // 9. Hat item
+    ctx.lineWidth = 5;
+    if (c.ha.id === "beret") {
+      ctx.fillStyle = "#72a670"; ctx.strokeStyle = "#40663e";
+      ctx.beginPath(); ctx.ellipse(cx - 8, 198, 66, 28, -0.1, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx - 8, 168, 9, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    } else if (c.ha.id === "crown") {
+      ctx.fillStyle = "#ffd654"; ctx.strokeStyle = "#b37c14";
+      ctx.beginPath(); ctx.moveTo(cx-44, 212); ctx.lineTo(cx-36, 152); ctx.lineTo(cx-12, 184); ctx.lineTo(cx, 142); ctx.lineTo(cx+12, 184); ctx.lineTo(cx+36, 152); ctx.lineTo(cx+44, 212); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (c.ha.id === "ribbon") {
+      ctx.fillStyle = "#f26d88"; ctx.strokeStyle = "#a33950";
+      ctx.beginPath(); ctx.moveTo(cx, 198); ctx.lineTo(cx-48, 170); ctx.lineTo(cx-42, 224); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, 198); ctx.lineTo(cx+48, 170); ctx.lineTo(cx+42, 224); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, 198, 14, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    } else if (c.ha.id === "flower") {
+      [-46,-23,0,23,46].forEach((dx,idx) => {
+        ctx.fillStyle = idx%2===0 ? "#fffaf2" : "#ffc4d6";
+        ctx.beginPath(); ctx.arc(cx+dx, 198+Math.abs(dx)*0.12, 15, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = "#ffd24d"; ctx.beginPath(); ctx.arc(cx+dx, 198+Math.abs(dx)*0.12, 6, 0, Math.PI*2); ctx.fill();
+      });
+    } else if (c.ha.id === "sprout") {
+      ctx.strokeStyle = "#528c4e"; ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.moveTo(cx, 206); ctx.quadraticCurveTo(cx-4, 168, cx+8, 154); ctx.stroke();
+      ctx.fillStyle = "#85cf69";
+      ctx.beginPath(); ctx.ellipse(cx-16, 152, 22, 12, -0.4, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx+26, 146, 22, 12, 0.3, 0, Math.PI*2); ctx.fill();
+    }
+
+    // 10. Prop item
+    if (c.pr.id === "scarf") {
+      ctx.fillStyle = "#e06062"; ctx.strokeStyle = "#913032"; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.roundRect(cx-92, 424, 184, 48, 22); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(cx+22, 456, 40, 82, 14); ctx.fill(); ctx.stroke();
+    } else if (c.pr.id === "bowtie") {
+      ctx.fillStyle = "#6294e0"; ctx.strokeStyle = "#365c96"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(cx, 454); ctx.lineTo(cx-52, 430); ctx.lineTo(cx-48, 478); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, 454); ctx.lineTo(cx+52, 430); ctx.lineTo(cx+48, 478); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, 454, 14, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    } else if (c.pr.id === "jar") {
+      ctx.fillStyle = "rgba(255,244,186,0.92)"; ctx.strokeStyle = "#c4922e"; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.roundRect(cx-48, 512, 96, 102, 26); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#ffd648";
+      ctx.beginPath(); ctx.arc(cx-10, 558, 18, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx+14, 578, 16, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#d9aa56"; ctx.beginPath(); ctx.roundRect(cx-30, 496, 60, 22, 9); ctx.fill(); ctx.stroke();
+    } else if (c.pr.id === "heart") {
+      ctx.fillStyle = "#f2667e";
+      ctx.beginPath(); ctx.arc(cx-24, 540, 28, 0, Math.PI*2); ctx.arc(cx+24, 540, 28, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(cx-48, 552); ctx.lineTo(cx+48, 552); ctx.lineTo(cx, 614); ctx.closePath(); ctx.fill();
+    } else if (c.pr.id === "star") {
+      ctx.fillStyle = "#ffdc52"; ctx.strokeStyle = "#c48e1a"; ctx.lineWidth = 5;
+      ctx.beginPath();
+      for (let k = 0; k < 10; k++) {
+        const ang = -Math.PI/2 + k * Math.PI / 5;
+        const rad = k%2===0 ? 60 : 28;
+        if (k === 0) ctx.moveTo(cx + Math.cos(ang)*rad, 562 + Math.sin(ang)*rad);
+        else ctx.lineTo(cx + Math.cos(ang)*rad, 562 + Math.sin(ang)*rad);
+      }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+
+    // 11. Subtle Collector Badge at bottom
+    ctx.fillStyle = "rgba(255,250,242,0.92)";
+    ctx.strokeStyle = "#c9973b"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(cx - 175, 760, 350, 48, 24); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#5c3b20"; ctx.font = "700 22px Jua, Pretendard, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("#" + c.serial + " · " + c.pa.name + " " + c.ha.name + " " + c.sp.name, cx, 784);
+  }
+
+  let modalIdx = null;
+  let modalImgData = "";
+
+  try { const raw = localStorage.getItem(CUSTOM_KEY); if (raw) customPreset = JSON.parse(raw); } catch (_) {}
+  if (theme === "cocoa") theme = "latte";
+  if (theme !== "latte") document.documentElement.setAttribute("data-theme", theme);
+
+  const $ = (id) => document.getElementById(id);
+
+  const memoEl = $("memoInput");
+  memoEl.value = localStorage.getItem(MEMO_KEY) || "";
+  let memoTimer = null;
+  memoEl.addEventListener("input", () => {
+    clearTimeout(memoTimer);
+    memoTimer = setTimeout(() => localStorage.setItem(MEMO_KEY, memoEl.value), 250);
+  });
+
+  function allPresets() { return customPreset ? PRESETS.concat([customPreset]) : PRESETS.slice(); }
+  function currentPreset() { return allPresets().find((p) => p.id === activeId) || PRESETS[0]; }
+  function depKey(presetId, i) { return "deps_" + presetId + "_" + i; }
+  function cellKey(presetId, i) { return "cell_" + presetId + "_" + i; }
+  function proofKey(presetId, i) { return "proof_" + presetId + "_" + i; }
+  function buildAmounts(total, count, mode) {
+    const arr = [];
+    if (mode === "auto_seq") {
+      const sumIdx = (count * (count + 1)) / 2;
+      let acc = 0;
+      for (let i = 1; i <= count; i++) {
+        if (i === count) {
+          arr.push(Math.max(1000, total - acc));
+        } else {
+          const raw = (total * i) / sumIdx;
+          const rounded = Math.max(1000, Math.round(raw / 1000) * 1000);
+          arr.push(rounded);
+          acc += rounded;
+        }
+      }
+      // Adjust tiny rounding drift on last positive cell safely
+      const diff = total - arr.reduce((a, b) => a + b, 0);
+      if (diff !== 0 && arr[count - 1] + diff >= 1000) arr[count - 1] += diff;
+    } else {
+      const each = Math.max(1000, Math.floor(total / count / 1000) * 1000);
+      let acc = 0;
+      for (let i = 1; i <= count; i++) {
+        if (i === count) arr.push(Math.max(1000, total - acc));
+        else { arr.push(each); acc += each; }
+      }
+    }
+    return arr;
+  }
+
+  function cellAmount(p, i) {
+    if (Array.isArray(p.amounts) && p.amounts[i - 1]) return Number(p.amounts[i - 1]);
+    return p.mode === "seq" ? i * p.unit : p.unit;
+  }
+  function totalGoal(p) {
+    if (Array.isArray(p.amounts)) return p.amounts.reduce((a, b) => a + Number(b || 0), 0);
+    return p.mode === "seq" ? ((p.count * (p.count + 1)) / 2) * p.unit : p.count * p.unit;
+  }
+
+  // Read deposits array, backward-compatible with earlier single-cell keys!
+  function readDeposits(p, i) {
+    const raw = localStorage.getItem(depKey(p.id, i));
+    if (raw) {
+      try { const arr = JSON.parse(raw); if (Array.isArray(arr)) return arr; } catch (_) {}
+    }
+    const legacyDate = localStorage.getItem(cellKey(p.id, i));
+    if (legacyDate) {
+      let legacyProof = null;
+      try { const pr = localStorage.getItem(proofKey(p.id, i)); if (pr) legacyProof = JSON.parse(pr); } catch (_) {}
+      return [{
+        amount: cellAmount(p, i),
+        date: legacyDate,
+        note: (legacyProof && legacyProof.note) ? legacyProof.note : "",
+        img: (legacyProof && legacyProof.img) ? legacyProof.img : ""
+      }];
+    }
+    return [];
+  }
+
+  function saveDeposits(p, i, arr) {
+    if (!arr.length) {
+      localStorage.removeItem(depKey(p.id, i));
+      localStorage.removeItem(cellKey(p.id, i));
+      localStorage.removeItem(proofKey(p.id, i));
+      return;
+    }
+    localStorage.setItem(depKey(p.id, i), JSON.stringify(arr));
+    const latest = arr.slice().sort((a, b) => a.date < b.date ? 1 : -1)[0];
+    localStorage.setItem(cellKey(p.id, i), latest.date);
+  }
+
+  function formatKRW(n) {
+    if (n === 0) return "0원";
+    if (n >= 10000) {
+      const man = Math.floor(n / 10000);
+      const rest = n % 10000;
+      if (rest === 0) return man.toLocaleString("ko-KR") + "만 원";
+      return Number((n / 10000).toFixed(rest % 1000 === 0 ? 1 : 2)).toLocaleString("ko-KR") + "만 원";
+    }
+    return n.toLocaleString("ko-KR") + "원";
+  }
+
+  function shortDate(iso) {
+    if (!iso || iso.length < 10) return "";
+    return Number(iso.slice(5, 7)) + "/" + Number(iso.slice(8, 10));
+  }
+
+  function formatTileLabel(p, i) {
+    const amt = cellAmount(p, i);
+    if (amt >= 10000) {
+      const m = amt / 10000;
+      return (Number.isInteger(m) ? m : m.toFixed(1)) + "만";
+    }
+    return Math.round(amt / 1000) + "천";
+  }
+
+  function todayStr() {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function weekStartDate() {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    const diff = d.getDay() === 0 ? -6 : 1 - d.getDay();
+    d.setDate(d.getDate() + diff);
+    return d;
+  }
+
+  function playSound(kind) {
+    if (!soundOn) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      const ctx = new AC();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = kind === "open" ? "triangle" : "sine";
+      osc.frequency.setValueAtTime(kind === "open" ? 420 : 220, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(kind === "open" ? 860 : 140, ctx.currentTime + 0.11);
+      gain.gain.setValueAtTime(0.14, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.19);
+      setTimeout(() => ctx.close && ctx.close(), 260);
+    } catch (_) {}
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = $("toast"); el.textContent = msg; el.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 1900);
+  }
+
+  function launchConfetti() {
+    const canvas = $("confetti");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width = window.innerWidth, H = canvas.height = window.innerHeight;
+    const colors = ["#d46a84", "#e3a76a", "#68945e", "#5e82c4", "#f5cf5b", "#a66c46"];
+    const pieces = Array.from({ length: 76 }, () => ({
+      x: W * 0.5 + (Math.random() - 0.5) * 190, y: H * 0.3,
+      vx: (Math.random() - 0.5) * 12, vy: -6 - Math.random() * 9,
+      size: 6 + Math.random() * 7, rot: Math.random() * 360, vr: (Math.random() - 0.5) * 14,
+      color: colors[Math.floor(Math.random() * colors.length)]
+    }));
+    let frame = 0;
+    (function tick() {
+      ctx.clearRect(0, 0, W, H);
+      pieces.forEach((p) => {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.26; p.rot += p.vr;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate((p.rot * Math.PI) / 180);
+        ctx.fillStyle = p.color; ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65); ctx.restore();
+      });
+      if (++frame < 120) requestAnimationFrame(tick); else ctx.clearRect(0, 0, W, H);
+    })();
+  }
+
+  function compressImage(file, cb) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 380;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        try { cb(c.toDataURL("image/jpeg", 0.62)); } catch (_) { cb(reader.result); }
+      };
+      img.onerror = () => cb(reader.result);
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function renderModalDeposits(p, i) {
+    const target = cellAmount(p, i);
+    const deps = readDeposits(p, i);
+    const paid = deps.reduce((s, d) => s + Number(d.amount || 0), 0);
+    const remain = Math.max(0, target - paid);
+    const pct = Math.min(100, Math.round((paid / target) * 100));
+
+    $("tpPaidText").textContent = "납부 " + formatKRW(paid) + " / " + formatKRW(target);
+    $("tpPctText").textContent = pct + "%";
+    $("tpFill").style.width = pct + "%";
+
+    const list = $("depList");
+    list.innerHTML = "";
+    deps.forEach((d, idx) => {
+      const row = document.createElement("div");
+      row.className = "dep-item";
+      const thumb = d.img ? '<img src="' + d.img + '" alt="" />' : '<div style="width:34px;height:34px;border-radius:8px;background:var(--accent-soft);flex-shrink:0;"></div>';
+      row.innerHTML = thumb
+        + '<div class="d-info"><div class="d-amt">+' + formatKRW(Number(d.amount)) + '</div><div class="d-meta"></div></div>'
+        + '<button type="button" class="dep-del" aria-label="삭제">삭제</button>';
+      row.querySelector(".d-meta").textContent = d.date + (d.note ? " · " + d.note : "");
+      row.querySelector(".dep-del").addEventListener("click", () => {
+        const next = readDeposits(p, i);
+        next.splice(idx, 1);
+        saveDeposits(p, i, next);
+        renderModalDeposits(p, i);
+        render();
+        showToast("입금 기록 삭제했어요.");
+      });
+      list.appendChild(row);
+    });
+
+    // Quick split buttons for remaining amount
+    const qa = $("quickAmts");
+    qa.innerHTML = "";
+    if (remain > 0) {
+      $("addDepositSection").style.display = "block";
+      $("proofSave").style.display = "inline-flex";
+      const choices = [];
+      if (remain >= 50000) choices.push({ label: "5만 원", val: 50000 });
+      if (remain >= 100000) choices.push({ label: "10만 원", val: 100000 });
+      if (remain >= 40000) choices.push({ label: "절반", val: Math.round(remain / 2000) * 1000 });
+      choices.push({ label: "전액(" + formatKRW(remain) + ")", val: remain });
+      choices.forEach((ch) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "qbtn"; b.textContent = ch.label;
+        b.addEventListener("click", () => { $("depAmount").value = ch.val; });
+        qa.appendChild(b);
+      });
+      $("depAmount").value = remain;
+    } else {
+      $("addDepositSection").style.display = "none";
+      $("proofSave").style.display = "none";
+    }
+  }
+
+  // On-device screenshot format check (ratio + bright UI surface + horizontal text bands)
+  function inspectReceipt(dataUrl, cb) {
+    const img = new Image();
+    img.onload = () => {
+      const w = img.naturalWidth || img.width;
+      const h = img.naturalHeight || img.height;
+      const ratio = w > 0 ? h / w : 0;
+
+      const cw = 120, ch = Math.max(60, Math.min(260, Math.round(120 * (ratio || 1))));
+      const c = document.createElement("canvas"); c.width = cw; c.height = ch;
+      const ctx = c.getContext("2d");
+      ctx.drawImage(img, 0, 0, cw, ch);
+      let brightPx = 0, edgeHits = 0;
+      const totalPx = cw * ch;
+      try {
+        const d = ctx.getImageData(0, 0, cw, ch).data;
+        for (let y = 0; y < ch; y++) {
+          let rowEdges = 0;
+          for (let x = 0; x < cw; x++) {
+            const idx = (y * cw + x) * 4;
+            const lum = 0.299 * d[idx] + 0.587 * d[idx+1] + 0.114 * d[idx+2];
+            if (lum > 205 || lum < 40) brightPx++; // Light mode OR dark mode banking UI
+            if (x > 0) {
+              const pl = 0.299 * d[idx-4] + 0.587 * d[idx-3] + 0.114 * d[idx-2];
+              if (Math.abs(lum - pl) > 35) rowEdges++;
+            }
+          }
+          if (rowEdges >= 8) edgeHits++;
+        }
+      } catch (_) {}
+
+      const cleanShare = brightPx / totalPx;
+      const isPortrait = ratio >= 1.15;
+      const looksLikeUI = cleanShare >= 0.42 && edgeHits >= 6;
+
+      if (isPortrait && looksLikeUI) {
+        cb({ status: "ok", msg: "세로형 화면 캡처·문구 패턴 확인됨 (오프라인 기본 검사 통과)" });
+      } else if (!isPortrait) {
+        cb({ status: "fail", msg: "가로 사진이에요! 은행 앱 이체 확인 세로 캡처 사진을 올려 주세요." });
+      } else {
+        cb({ status: "fail", msg: "일반 사진처럼 보여요. 은행·토스·카카오뱅크 이체 내역 캡처를 올려 주세요!" });
+      }
+    };
+    img.onerror = () => cb({ status: "fail", msg: "이미지를 읽을 수 없어요. 다른 캡처 사진을 올려 주세요." });
+    img.src = dataUrl;
+  }
+
+  function openProofModal(i) {
+    const p = currentPreset();
+    modalIdx = i;
+    modalImgData = "";
+    modalCheckPass = false;
+    $("proofModalTitle").textContent = i + "번 칸 · " + formatKRW(cellAmount(p, i));
+    $("proofFile").value = "";
+    $("proofPreview").removeAttribute("src");
+    $("proofPreview").classList.remove("show");
+    $("proofCheckBox").className = "check-box";
+    $("proofCheckBox").textContent = "";
+    $("uploadText").textContent = "실 입금 캡처 사진 첨부 (필수)";
+    $("proofDate").value = todayStr();
+    $("proofNote").value = "";
+    renderModalDeposits(p, i);
+    openModal("proofModal");
+  }
+
+  function applyProofImage(dataUrl) {
+    modalImgData = dataUrl;
+    $("proofPreview").src = dataUrl;
+    $("proofPreview").classList.add("show");
+    $("uploadText").textContent = "캡처 첨부 완료! (탭해서 변경)";
+    inspectReceipt(dataUrl, (res) => {
+      modalCheckPass = (res.status === "ok");
+      const box = $("proofCheckBox");
+      box.className = "check-box " + (res.status === "ok" ? "ok" : "fail");
+      box.textContent = res.msg;
+    });
+  }
+
+  $("proofFile").addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    compressImage(file, applyProofImage);
+  });
+
+  /* Apps in Toss: 캡처 사진은 SDK 3.x(Device.getAlbumItems)의 동의 창을 거쳐 고른다.
+     브리지가 없으면 위 <input type=file>(웹 기본 갤러리 선택)이 그대로 동작한다. */
+  if (window.SVToss && SVToss.hasSDK()) {
+    const uploadBox = document.querySelector(".upload-box");
+    if (uploadBox) {
+      uploadBox.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        SVToss.pickPhoto().then((dataUrl) => {
+          if (dataUrl) applyProofImage(dataUrl);
+        }).catch((err) => {
+          const code = err && err.code ? err.code : "";
+          if (code === "PERMISSION_DENIED" || code === "NOT_ALLOWED") showToast("사진 접근 권한을 허용해 주세요.");
+          else if (code !== "CANCELED" && code !== "PICK_CANCELED") showToast("사진을 불러오지 못했어요. 다시 시도해 주세요.");
+        });
+      }, true);
+    }
+  }
+
+  $("proofCancel").addEventListener("click", () => closeModal("proofModal"));
+
+  $("proofSave").addEventListener("click", () => {
+    if (!modalIdx) return;
+    const p = currentPreset();
+    const target = cellAmount(p, modalIdx);
+    const deps = readDeposits(p, modalIdx);
+    const already = deps.reduce((s, d) => s + Number(d.amount || 0), 0);
+    const remain = Math.max(0, target - already);
+    const amt = Math.round(Number($("depAmount").value) || 0);
+
+    if (amt <= 0) { showToast("입금 금액을 입력해 주세요!"); return; }
+    if (!modalImgData) { showToast("실 입금 캡처 사진을 먼저 첨부해 주세요!"); return; }
+    if (!modalCheckPass) { showToast("은행 앱 이체 확인 세로 캡처만 등록할 수 있어요!"); return; }
+
+    const clampedAmt = Math.min(amt, remain);
+    const dateVal = $("proofDate").value || todayStr();
+    const noteVal = ($("proofNote").value || "").trim();
+
+    deps.push({ amount: clampedAmt, date: dateVal, note: noteVal, img: modalImgData });
+    try {
+      saveDeposits(p, modalIdx, deps);
+    } catch (_) {
+      showToast("저장 공간이 부족해요. 더 작은 사진으로 올려 주세요.");
+      return;
+    }
+
+    if (pickedIdx === modalIdx) {
+      pickedIdx = null;
+      $("pickBox").classList.remove("show");
+    }
+
+    const newPaid = already + clampedAmt;
+    const pct = Math.min(100, Math.round((newPaid / target) * 100));
+    closeModal("proofModal");
+    playSound("open");
+    render();
+
+    // Check full board completion
+    let totalDone = 0;
+    for (let k = 1; k <= p.count; k++) {
+      const ds = readDeposits(p, k);
+      const sum = ds.reduce((s, d) => s + Number(d.amount || 0), 0);
+      if (sum >= cellAmount(p, k)) totalDone++;
+    }
+    if (totalDone === p.count) {
+      launchConfetti();
+      showToast("강아지 퍼즐 완주 축하해요!");
+    } else if (pct >= 100) {
+      showToast(modalIdx + "번 조각 100% 완성! 강아지가 열렸어요!");
+    } else {
+      showToast(modalIdx + "번 칸 " + pct + "% 오픈! (+" + formatKRW(clampedAmt) + ")");
+    }
+  });
+
+  const ALL_BADGES = [
+    // 연속 일수
+    { id: "s1",   ico: "🌱", name: "첫 발자국",     req: "1일 연속",     check: (s) => s.best >= 1 },
+    { id: "s3",   ico: "🔥", name: "작심삼일 돌파", req: "3일 연속",     check: (s) => s.best >= 3 },
+    { id: "s7",   ico: "📅", name: "일주일 개근",   req: "7일 연속",     check: (s) => s.best >= 7 },
+    { id: "s14",  ico: "💪", name: "보름 장인",     req: "14일 연속",    check: (s) => s.best >= 14 },
+    { id: "s30",  ico: "👑", name: "한 달 전설",    req: "30일 연속",    check: (s) => s.best >= 30 },
+    { id: "s100", ico: "🏆", name: "저축의 신",     req: "100일 연속",   check: (s) => s.best >= 100 },
+    // 누적 금액
+    { id: "a10",  ico: "🪙", name: "티끌 모으기",   req: "10만 원",      check: (s) => s.saved >= 100000 },
+    { id: "a50",  ico: "💰", name: "반백만 원",     req: "50만 원",      check: (s) => s.saved >= 500000 },
+    { id: "a100", ico: "💎", name: "백만장자 씨앗", req: "100만 원",     check: (s) => s.saved >= 1000000 },
+    { id: "a500", ico: "🚀", name: "오백 고지",     req: "500만 원",     check: (s) => s.saved >= 5000000 },
+    { id: "a1k",  ico: "🌟", name: "천만 클럽",     req: "1,000만 원",   check: (s) => s.saved >= 10000000 },
+    // 소소한 재미·습관
+    { id: "f5",   ico: "🧩", name: "퍼즐 수집가",   req: "5조각 완성",   check: (s) => s.fullCount >= 5 },
+    { id: "p10",  ico: "📸", name: "찰칵 인증왕",   req: "인증 10건",    check: (s) => s.proofCount >= 10 },
+    { id: "m1",   ico: "🎨", name: "다꾸 장인",     req: "다짐 메모",    check: (s) => s.hasMemo },
+    { id: "done", ico: "🎉", name: "완주의 기적",   req: "100% 완성",    check: (s) => s.pct >= 100 },
+    // 놀리는 뱃지 (찰진 팩폭 ㅎㅎ — 내 저축 주기 반영!)
+    { id: "t0",   ico: "👀", name: "구경만 할 거지?",     req: "아직 0원",       check: (s) => s.saved === 0 },
+    { id: "t1",   ico: "💸", name: "말만 부자네~",       req: "메모만 쓰고 0원", check: (s) => s.hasMemo && s.saved === 0 },
+    { id: "t2",   ico: "🫣", name: "하루 하고 끝?",      req: "1회째 멈춤",     check: (s) => s.best === 1 },
+    { id: "t6",   ico: "🫠", name: "못했대요~ 작심삼일", req: "주기 초과 지각", check: (s) => s.daysSince > s.cycleDays },
+    { id: "t7",   ico: "👻", name: "며칠째 잠수 중?",    req: "2주기 이상 공백", check: (s) => s.daysSince >= s.cycleDays * 2 },
+    { id: "t3",   ico: "✂️", name: "영혼까지 쪼개기",    req: "분할 납부 중",   check: (s) => s.partialCount >= 1 },
+    { id: "t4",   ico: "🐌", name: "거북이도 추월함",    req: "1~9% 진행",      check: (s) => s.pct >= 1 && s.pct < 10 },
+    { id: "t5",   ico: "🎲", name: "뽑기 중독자",        req: "뽑기 3회+",      check: (s) => s.rerollCount >= 3 }
+  ];
+
+  function calcBestAndCurrentStreak(dateSet, stepDays) {
+    if (!dateSet.size) return { current: 0, best: 0 };
+    const sorted = Array.from(dateSet).sort();
+    const gapMax = Math.max(1, Number(stepDays) || 1);
+    let best = 1, run = 1;
+    const toDay = (s) => Math.floor(new Date(s + "T00:00:00").getTime() / 86400000);
+    for (let i = 1; i < sorted.length; i++) {
+      const diff = toDay(sorted[i]) - toDay(sorted[i - 1]);
+      if (diff >= 1 && diff <= gapMax) {
+        run++;
+        if (run > best) best = run;
+      } else {
+        run = 1;
+      }
+    }
+    const todayNum = toDay(todayStr());
+    const lastDay = toDay(sorted[sorted.length - 1]);
+    if (todayNum - lastDay > gapMax) return { current: 0, best };
+    let cur = 1;
+    for (let i = sorted.length - 2; i >= 0; i--) {
+      if (toDay(sorted[i + 1]) - toDay(sorted[i]) <= gapMax) cur++;
+      else break;
+    }
+    return { current: cur, best: Math.max(best, cur) };
+  }
+
+  function renderPresets() {
+    const list = $("presetList");
+    list.innerHTML = "";
+    allPresets().forEach((p) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "preset-btn" + (p.id === activeId ? " active" : "");
+      btn.innerHTML = '<div><div class="pname"></div><div class="pdesc"></div></div><div class="pamt"></div>';
+      btn.querySelector(".pname").textContent = p.title;
+      btn.querySelector(".pdesc").textContent = Array.isArray(p.amounts)
+        ? p.count + "칸 자동 분할 · 목표 " + formatKRW(totalGoal(p))
+        : (p.mode === "seq"
+          ? "1~" + p.count + "칸 · " + formatKRW(p.unit) + " 누적"
+          : p.count + "칸 · 칸당 " + formatKRW(p.unit));
+      btn.querySelector(".pamt").textContent = formatKRW(totalGoal(p));
+      btn.addEventListener("click", () => {
+        activeId = p.id; pickedIdx = null;
+        localStorage.setItem(META_KEY, activeId);
+        $("pickBox").classList.remove("show");
+        render();
+      });
+      list.appendChild(btn);
+    });
+  }
+
+  function render() {
+    const p = currentPreset();
+    const goal = totalGoal(p);
+    let saved = 0, fullCount = 0, partialCount = 0, proofCount = 0;
+    const history = [];
+    const weekStart = weekStartDate();
+    const weekDaysDone = new Set();
+
+    const grid = $("stampGrid");
+    grid.className = "stamp-grid" + (p.cols === 6 ? " cols-6" : (p.cols === 10 ? " cols-10" : ""));
+    grid.innerHTML = "";
+
+    for (let i = 1; i <= p.count; i++) {
+      const target = cellAmount(p, i);
+      const deps = readDeposits(p, i);
+      const paid = Math.min(target, deps.reduce((s, d) => s + Number(d.amount || 0), 0));
+      const pct = target > 0 ? Math.min(100, Math.round((paid / target) * 100)) : 0;
+      const isFull = paid >= target && target > 0;
+      const isPartial = paid > 0 && paid < target;
+      const hasProof = deps.some((d) => !!d.img);
+      const latestDate = deps.length ? deps.slice().sort((a, b) => a.date < b.date ? 1 : -1)[0].date : "";
+
+      saved += paid;
+      if (isFull) fullCount++;
+      else if (isPartial) partialCount++;
+
+      deps.forEach((d) => {
+        if (d.img) proofCount++;
+        history.push({ i, amt: Number(d.amount || 0), date: d.date, note: d.note || "", img: d.img || "" });
+        const dt = new Date(d.date + "T00:00:00");
+        if (!isNaN(dt) && dt >= weekStart) weekDaysDone.add(dt.getDay());
+      });
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tile"
+        + (isFull ? " filled" : (isPartial ? " partial" : ""))
+        + (hasProof ? " has-proof" : "")
+        + (pickedIdx === i && !isFull ? " highlight" : "");
+
+      const veilH = 100 - pct;
+      let extra = "";
+      if (isFull && latestDate) extra = '<span class="tile-date">' + shortDate(latestDate) + '</span>';
+      else if (isPartial) extra = '<span class="tile-pct">' + pct + '%</span>';
+
+      btn.innerHTML =
+        '<div class="tile-veil" style="height:' + veilH + '%"></div>' +
+        '<span class="tile-proof-dot" aria-hidden="true"></span>' +
+        '<div class="tile-content"><span class="tile-num">' + formatTileLabel(p, i) + '</span>' + extra + '</div>';
+      btn.setAttribute("aria-label", i + "번 칸 " + formatKRW(paid) + "/" + formatKRW(target) + " (" + pct + "%)");
+      btn.addEventListener("click", () => openProofModal(i));
+      grid.appendChild(btn);
+    }
+
+    document.querySelectorAll(".week-cell").forEach((el) => {
+      el.classList.toggle("done", weekDaysDone.has(Number(el.getAttribute("data-day"))));
+    });
+
+    const totalPct = goal > 0 ? Math.min(100, Math.round((saved / goal) * 100)) : 0;
+    const remain = Math.max(0, goal - saved);
+
+    $("goalTitle").textContent = p.title;
+    $("goalNote").textContent = p.mode === "seq"
+      ? "1~" + p.count + "칸 · 큰 칸은 분할 납부 가능 (완주 " + formatKRW(goal) + ")"
+      : p.count + "칸 · 칸당 " + formatKRW(p.unit) + " (분할 납부 가능)";
+    $("pctBadge").textContent = totalPct + "%";
+    $("progressFill").style.width = totalPct + "%";
+    $("progressCount").textContent = fullCount + "/" + p.count;
+    $("savedAmount").textContent = formatKRW(saved);
+    $("remainText").textContent = remain === 0 ? "강아지 완성!" : "목표까지 " + formatKRW(remain);
+    $("proofBadgeCount").textContent = "인증 " + proofCount + "건";
+
+    $("kpiCount").textContent = fullCount + " / " + p.count;
+    $("kpiPartial").textContent = partialCount + "칸";
+    $("kpiWeek").textContent = weekDaysDone.size + " / 7요일";
+    $("kpiWeekly").textContent = remain === 0 ? "0원" : "약 " + formatKRW(Math.ceil(remain / 52));
+    $("todayLabel").textContent = todayStr();
+
+    if (saved === 0) {
+      $("quoteMain").innerHTML = '첫 <strong>입금 캡처</strong>를 올려 강아지를 만나 보세요!';
+      $("quoteSub").textContent = "분할 입금하면 낸 %만큼만 퍼즐이 열려요.";
+    } else if (remain === 0) {
+      $("quoteMain").innerHTML = '강아지 완성! <strong>' + formatKRW(saved) + '</strong> 인증 완주!';
+      $("quoteSub").textContent = "날짜와 함께 완성된 나만의 저축 퍼즐이에요.";
+    } else if (totalPct >= 50) {
+      $("quoteMain").innerHTML = '벌써 <strong>' + formatKRW(saved) + '</strong>! 강아지가 절반 이상 보여요!';
+      $("quoteSub").textContent = "조금씩 나눠 넣어도 결국 한 장의 사진이 돼요.";
+    } else {
+      $("quoteMain").innerHTML = '벌써 <strong>' + formatKRW(saved) + '</strong> 모아 가고 있어요!';
+      $("quoteSub").textContent = "완료된 칸마다 입금 날짜도 같이 기록돼요.";
+    }
+
+    const hList = $("historyList");
+    if (!history.length) {
+      hList.innerHTML = '<div class="empty-msg">아직 첨부한 입금 내역이 없어요.</div>';
+    } else {
+      hList.innerHTML = "";
+      history.sort((a, b) => a.date < b.date ? 1 : (a.date > b.date ? -1 : b.i - a.i));
+      history.slice(0, 14).forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "history-item";
+        const thumb = item.img ? '<img class="history-thumb" src="' + item.img + '" alt="" />' : '<div class="history-thumb"></div>';
+        row.innerHTML = thumb
+          + '<div class="history-meta"><div class="h-top">' + item.i + '번 칸</div><div class="h-sub"></div></div>'
+          + '<div class="history-right"><div class="h-amt">+' + formatKRW(item.amt) + '</div><div class="h-date">' + item.date + '</div></div>';
+        row.querySelector(".h-sub").textContent = item.note || (item.img ? "실 입금 사진 첨부됨" : "사진 미첨부");
+        row.addEventListener("click", () => openProofModal(item.i));
+        hList.appendChild(row);
+      });
+    }
+
+    document.querySelectorAll(".theme-chip").forEach((el) => {
+      el.classList.toggle("active", el.getAttribute("data-theme") === theme);
+    });
+    document.querySelectorAll(".cycle-chip").forEach((el) => {
+      el.classList.toggle("active", Number(el.getAttribute("data-cycle")) === cycleDays);
+    });
+    const dateSet = new Set();
+    history.forEach((h) => { if (h.date) dateSet.add(h.date); });
+    const st = calcBestAndCurrentStreak(dateSet, cycleDays);
+    let daysSince = 0;
+    if (dateSet.size > 0) {
+      const latest = Array.from(dateSet).sort().pop();
+      daysSince = Math.max(0, Math.floor((new Date(todayStr() + "T00:00:00").getTime() - new Date(latest + "T00:00:00").getTime()) / 86400000));
+    }
+    const badgeStats = {
+      best: st.best,
+      daysSince,
+      cycleDays,
+      saved,
+      fullCount,
+      partialCount,
+      proofCount,
+      hasMemo: !!(memoEl.value || "").trim(),
+      pct: totalPct,
+      rerollCount
+    };
+    const shelf = $("badgeShelf");
+    let earnedCount = 0;
+    if (shelf) {
+      shelf.innerHTML = "";
+      ALL_BADGES.forEach((b) => {
+        const earned = !!b.check(badgeStats);
+        if (earned) earnedCount++;
+        const div = document.createElement("div");
+        div.className = "badge-item" + (earned ? " earned" : "");
+        div.innerHTML = '<div class="badge-ico">' + b.ico + '</div><div class="badge-name">' + b.name + '</div><div class="badge-req">' + b.req + '</div>';
+        shelf.appendChild(div);
+      });
+    }
+    if ($("streakLabel")) $("streakLabel").textContent = earnedCount + "/" + ALL_BADGES.length + " · " + st.current + "회 연속 (" + (CYCLE_LABELS[cycleDays] || (cycleDays + "일")) + ")";
+    paintCharacterEverywhere();
+    $("soundBtn").textContent = soundOn ? "소리 ON" : "소리 OFF";
+    renderPresets();
+  }
+
+  function paintCharacterEverywhere() {
+    try {
+      const cc = $("charCanvas");
+      if (cc) drawCharacterToCanvas(cc, charSeed);
+      const mc = $("gachaMiniCanvas");
+      if (mc) drawCharacterToCanvas(mc, charSeed);
+      const ci = decodeChar(charSeed);
+      if ($("gachaRarity")) {
+        $("gachaRarity").textContent = ci.rarity.label;
+        $("gachaRarity").className = "gacha-rarity " + ci.rarity.id;
+        $("gachaSerial").textContent = "#" + ci.serial + " / " + TOTAL_COMBOS;
+        $("gachaName").textContent = ci.pa.name + " " + ci.ha.name + " " + ci.sp.name + " (" + ci.bg.name + ")";
+      }
+    } catch (e) { console.error("char paint error", e); }
+  }
+
+  document.querySelectorAll(".cycle-chip").forEach((el) => {
+    el.addEventListener("click", () => {
+      cycleDays = Number(el.getAttribute("data-cycle")) || 1;
+      localStorage.setItem(CYCLE_KEY, String(cycleDays));
+      render();
+      showToast("저축 주기를 '" + (CYCLE_LABELS[cycleDays] || (cycleDays + "일")) + "' 기준으로 바꿨어요!");
+    });
+  });
+
+  document.addEventListener("DOMContentLoaded", () => { try { updateHideAmtBtn(); recordCharacterInCollection(charSeed); } catch {} });
+  $("rerollBtn").addEventListener("click", () => {
+    let next = charSeed;
+    for (let k = 0; k < 5 && next === charSeed; k++) {
+      next = Math.floor(Math.random() * TOTAL_COMBOS) + 1;
+    }
+    charSeed = next;
+    rerollCount++;
+    localStorage.setItem(CHAR_SEED_KEY, String(charSeed));
+    localStorage.setItem(REROLL_CNT_KEY, String(rerollCount));
+    recordCharacterInCollection(charSeed);
+    paintCharacterEverywhere();
+    playSound("open");
+    render();
+    const ci = decodeChar(charSeed);
+    showToast("[" + ci.rarity.label + "] #" + ci.serial + " " + ci.pa.name + " " + ci.sp.name + " 당첨!");
+  });
+
+  $("randomBtn").addEventListener("click", () => {
+    const p = currentPreset();
+    const open = [];
+    for (let i = 1; i <= p.count; i++) {
+      const paid = readDeposits(p, i).reduce((s, d) => s + Number(d.amount || 0), 0);
+      if (paid < cellAmount(p, i)) open.push({ i, remain: cellAmount(p, i) - paid });
+    }
+    if (!open.length) { showToast("이미 강아지 퍼즐이 완성됐어요!"); return; }
+    const pick = open[Math.floor(Math.random() * open.length)];
+    pickedIdx = pick.i;
+    $("pickText").textContent = pick.i + "번 칸 · 남은 " + formatKRW(pick.remain);
+    $("pickBox").classList.add("show");
+    render();
+    const target = $("stampGrid").querySelectorAll(".tile")[pickedIdx - 1];
+    if (target && target.scrollIntoView) target.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+
+  $("pickStampBtn").addEventListener("click", () => { if (pickedIdx) openProofModal(pickedIdx); });
+
+  $("soundBtn").addEventListener("click", () => {
+    soundOn = !soundOn; localStorage.setItem(SOUND_KEY, soundOn ? "1" : "0");
+    $("soundBtn").textContent = soundOn ? "소리 ON" : "소리 OFF";
+    if (soundOn) playSound("open");
+  });
+
+  document.querySelectorAll(".theme-chip").forEach((el) => {
+    el.addEventListener("click", () => {
+      theme = el.getAttribute("data-theme"); localStorage.setItem(THEME_KEY, theme);
+      if (theme === "latte") document.documentElement.removeAttribute("data-theme");
+      else document.documentElement.setAttribute("data-theme", theme);
+      render();
+    });
+  });
+
+  function updateCustomPreview() {
+    const total = Math.max(10000, Math.round((Number($("customGoal").value) || 1000000) / 1000) * 1000);
+    const count = Math.max(10, Math.min(100, Number($("customCount").value) || 25));
+    const mode = $("customMode").value;
+    const amts = buildAmounts(total, count, mode);
+    const minA = Math.min(...amts);
+    const maxA = Math.max(...amts);
+    $("customPreview").textContent =
+      "자동 분할 결과: 총 " + formatKRW(amts.reduce((a, b) => a + b, 0))
+      + " (" + count + "칸 · "
+      + (minA === maxA ? "칸당 " + formatKRW(minA) : formatKRW(minA) + " ~ " + formatKRW(maxA))
+      + ")";
+  }
+  document.querySelectorAll("#goalQuickAmts .qbtn").forEach((b) => {
+    b.addEventListener("click", () => {
+      $("customGoal").value = b.getAttribute("data-goal");
+      updateCustomPreview();
+    });
+  });
+  $("customBtn").addEventListener("click", () => {
+    if (customPreset) {
+      $("customName").value = customPreset.title;
+      $("customGoal").value = totalGoal(customPreset);
+      $("customMode").value = customPreset.mode === "fixed" ? "auto_even" : (customPreset.mode || "auto_seq");
+      $("customCount").value = customPreset.count;
+    }
+    updateCustomPreview(); openModal("customModal");
+  });
+  ["customGoal", "customMode", "customCount"].forEach((id) => $(id).addEventListener("input", updateCustomPreview));
+  $("customCancel").addEventListener("click", () => closeModal("customModal"));
+  $("customSave").addEventListener("click", () => {
+    const total = Math.max(10000, Math.round((Number($("customGoal").value) || 1000000) / 1000) * 1000);
+    const count = Math.max(10, Math.min(100, Number($("customCount").value) || 25));
+    const mode = $("customMode").value;
+    const title = ($("customName").value || "").trim() || "나만의 저축 퍼즐";
+    const cols = count > 60 ? 10 : (count % 6 === 0 && count <= 36 ? 6 : 5);
+    const amounts = buildAmounts(total, count, mode);
+    customPreset = { id: "custom", title, mode, count, amounts, cols };
+    localStorage.setItem(CUSTOM_KEY, JSON.stringify(customPreset));
+    activeId = "custom"; localStorage.setItem(META_KEY, activeId);
+    pickedIdx = null; $("pickBox").classList.remove("show");
+    closeModal("customModal"); render(); showToast("목표 금액 자동 분할 완료!");
+  });
+
+  $("resetBtn").addEventListener("click", () => openModal("resetModal"));
+  $("resetCancel").addEventListener("click", () => closeModal("resetModal"));
+  $("resetConfirm").addEventListener("click", () => {
+    const p = currentPreset();
+    for (let i = 1; i <= p.count; i++) saveDeposits(p, i, []);
+    pickedIdx = null; $("pickBox").classList.remove("show");
+    closeModal("resetModal"); render(); showToast("초기화했어요.");
+  });
+
+  function calcPercentile(stats) {
+    const score = Math.min(1000, Math.round(
+      (stats.pct || 0) * 5.2 +
+      Math.min(30, stats.best || 0) * 8 +
+      (stats.earnedCount || 0) * 12 +
+      Math.min(10, stats.collectedCount || 1) * 10
+    ));
+    let topPct = 99;
+    if (score >= 900) topPct = 1;
+    else if (score >= 700) topPct = 5;
+    else if (score >= 500) topPct = 12;
+    else if (score >= 320) topPct = 25;
+    else if (score >= 180) topPct = 42;
+    else if (score >= 90) topPct = 65;
+    else if (score >= 30) topPct = 82;
+    return { score, topPct };
+  }
+
+  function recordCharacterInCollection(seed) {
+    const ci = decodeChar(seed);
+    if (!collection.some((x) => Number(x.seed) === Number(seed))) {
+      collection.unshift({ seed: Number(seed), date: todayStr(), rarity: ci.rarity.label });
+      if (collection.length > 36) collection = collection.slice(0, 36);
+      localStorage.setItem(COLLECTION_KEY, JSON.stringify(collection));
+    }
+  }
+
+  function openDexModal() {
+    const p = currentPreset();
+    const goal = totalGoal(p);
+    let saved = 0, fullCount = 0, partialCount = 0, proofCount = 0;
+    const dateSet = new Set();
+    for (let i = 1; i <= p.count; i++) {
+      const target = cellAmount(p, i);
+      const deps = readDeposits(p, i);
+      const paid = Math.min(target, deps.reduce((s, d) => s + Number(d.amount || 0), 0));
+      saved += paid;
+      if (paid >= target) fullCount++;
+      else if (paid > 0) partialCount++;
+      deps.forEach((d) => {
+        if (d.date) dateSet.add(d.date);
+        if (d.img) proofCount++;
+      });
+    }
+    const totalPct = goal > 0 ? Math.min(100, Math.round((saved / goal) * 100)) : 0;
+    const st = calcBestAndCurrentStreak(dateSet, cycleDays);
+    let daysSince = 0;
+    if (dateSet.size > 0) {
+      const latest = Array.from(dateSet).sort().pop();
+      daysSince = Math.max(0, Math.floor((new Date(todayStr() + "T00:00:00").getTime() - new Date(latest + "T00:00:00").getTime()) / 86400000));
+    }
+    const badgeStats = { best: st.best, daysSince, cycleDays, saved, fullCount, partialCount, proofCount, hasMemo: !!(memoEl.value || "").trim(), pct: totalPct, rerollCount };
+    const earnedBadges = ALL_BADGES.filter((b) => !!b.check(badgeStats));
+    recordCharacterInCollection(charSeed);
+    const rk = calcPercentile({ pct: totalPct, best: st.best, earnedCount: earnedBadges.length, collectedCount: collection.length });
+
+    $("dexRankBig").textContent = "예상 상위 " + rk.topPct + "%";
+    $("dexRankSub").textContent = "도전 점수 " + rk.score + "점 · " + totalPct + "% 진행 · " + st.best + "회 연속 (기기 내 기준)";
+    $("dexCharCount").textContent = "(" + collection.length + "종 수집)";
+    $("dexBadgeCount").textContent = "(" + earnedBadges.length + "/" + ALL_BADGES.length + ")";
+
+    const grid = $("dexGrid");
+    grid.innerHTML = "";
+    collection.forEach((entry) => {
+      const ci = decodeChar(entry.seed);
+      const card = document.createElement("div");
+      card.className = "dex-card";
+      const cv = document.createElement("canvas");
+      cv.width = 750; cv.height = 840;
+      drawCharacterToCanvas(cv, entry.seed);
+      card.appendChild(cv);
+      const meta = document.createElement("div");
+      meta.className = "dex-card-meta";
+      meta.textContent = "#" + ci.serial + " " + ci.pa.name + " " + ci.sp.name;
+      const sub = document.createElement("div");
+      sub.className = "dex-card-sub";
+      sub.textContent = ci.rarity.label + " · " + (entry.date || "");
+      card.appendChild(meta);
+      card.appendChild(sub);
+      card.addEventListener("click", () => {
+        charSeed = Number(entry.seed);
+        localStorage.setItem(CHAR_SEED_KEY, String(charSeed));
+        paintCharacterEverywhere();
+        showToast("#" + ci.serial + " 캐릭터로 바꿨어요!");
+      });
+      grid.appendChild(card);
+    });
+
+    const bx = $("dexBadges");
+    bx.innerHTML = "";
+    ALL_BADGES.forEach((b) => {
+      const earned = !!b.check(badgeStats);
+      const span = document.createElement("span");
+      span.className = "dex-badge-pill" + (earned ? "" : " off");
+      span.textContent = b.ico + " " + b.name;
+      bx.appendChild(span);
+    });
+
+    openModal("dexModal");
+  }
+
+  $("dexBtn").addEventListener("click", openDexModal);
+  $("dexCloseBtn").addEventListener("click", () => closeModal("dexModal"));
+  $("dexModal").addEventListener("click", (e) => { if (e.target === $("dexModal")) closeModal("dexModal"); });
+
+  $("hideAmtBtn").addEventListener("click", () => {
+    hideAmt = !hideAmt;
+    localStorage.setItem(HIDE_AMT_KEY, hideAmt ? "1" : "0");
+    updateHideAmtBtn();
+    showToast(hideAmt ? "인스타 카드에 금액을 숨기고 날짜만 표시해요!" : "인스타 카드에 모은 금액도 함께 표시해요.");
+  });
+
+  function updateHideAmtBtn() {
+    const b = $("hideAmtBtn");
+    if (!b) return;
+    b.classList.toggle("on", hideAmt);
+    b.textContent = hideAmt ? "🔒 인스타 카드 금액 숨김 (날짜만 표시)" : "🔓 인스타 카드 금액 표시 중";
+  }
+
+  // Share Instagram Story PNG (1080×1920 vertical collector card — hides money when hideAmt=true!)
+  $("shareBtn").addEventListener("click", () => {
+    const p = currentPreset();
+    const goal = totalGoal(p);
+    let saved = 0, full = 0, partialCount = 0, proofCount = 0;
+    const dateSet = new Set();
+    for (let i = 1; i <= p.count; i++) {
+      const target = cellAmount(p, i);
+      const deps = readDeposits(p, i);
+      const paid = Math.min(target, deps.reduce((s, d) => s + Number(d.amount || 0), 0));
+      saved += paid;
+      if (paid >= target) full++;
+      else if (paid > 0) partialCount++;
+      deps.forEach((d) => {
+        if (d.date) dateSet.add(d.date);
+        if (d.img) proofCount++;
+      });
+    }
+    const pct = goal > 0 ? Math.min(100, Math.round((saved / goal) * 100)) : 0;
+    const st = calcBestAndCurrentStreak(dateSet, cycleDays);
+    let daysSince = 0;
+    if (dateSet.size > 0) {
+      const latest = Array.from(dateSet).sort().pop();
+      daysSince = Math.max(0, Math.floor((new Date(todayStr() + "T00:00:00").getTime() - new Date(latest + "T00:00:00").getTime()) / 86400000));
+    }
+    const badgeStats = { best: st.best, daysSince, cycleDays, saved, fullCount: full, partialCount, proofCount, hasMemo: !!(memoEl.value || "").trim(), pct, rerollCount };
+    const earnedBadges = ALL_BADGES.filter((b) => !!b.check(badgeStats));
+    const rk = calcPercentile({ pct, best: st.best, earnedCount: earnedBadges.length, collectedCount: Math.max(1, collection.length) });
+    const ci = decodeChar(charSeed);
+    recordCharacterInCollection(charSeed);
+
+    const W = 1080, H = 1920;
+    const canvas = document.createElement("canvas");
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext("2d");
+    const cs = getComputedStyle(document.documentElement);
+    const desk = cs.getPropertyValue("--desk").trim() || "#e9dccb";
+    const paper = cs.getPropertyValue("--paper").trim() || "#fdf9f2";
+    const ink = cs.getPropertyValue("--ink").trim() || "#3c2c23";
+    const muted = cs.getPropertyValue("--muted").trim() || "#7d6657";
+    const line = cs.getPropertyValue("--line").trim() || "#e4d3be";
+
+    ctx.fillStyle = desk; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = paper; ctx.strokeStyle = line; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.roundRect(54, 72, W - 108, H - 144, 48); ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = "#a66c46"; ctx.font = "700 34px Jua, Pretendard, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(ci.rarity.label + "  ·  #" + ci.serial + " / " + TOTAL_COMBOS + "  ·  예상 상위 " + rk.topPct + "%", W / 2, 168);
+
+    ctx.fillStyle = ink; ctx.font = "700 58px Jua, Pretendard, sans-serif";
+    ctx.fillText(hideAmt ? "2027 저축 챌린지 인증" : p.title, W / 2, 248);
+
+    const cc = $("charCanvas");
+    if (cc) {
+      drawCharacterToCanvas(cc, charSeed);
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(140, 310, 800, 896, 36); ctx.clip();
+      ctx.drawImage(cc, 140, 310, 800, 896);
+      ctx.restore();
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.roundRect(140, 310, 800, 896, 36); ctx.stroke();
+    }
+
+    ctx.fillStyle = ink; ctx.font = "700 56px Jua, Pretendard, sans-serif";
+    ctx.fillText(hideAmt ? todayStr() + " 인증 완료!" : ("벌써 " + formatKRW(saved) + " 인증!"), W / 2, 1325);
+    ctx.fillStyle = muted; ctx.font = "600 34px Pretendard, sans-serif";
+    ctx.fillText(
+      hideAmt
+        ? (st.current + "회 연속 (" + (CYCLE_LABELS[cycleDays] || (cycleDays + "일")) + ")  ·  뱃지 " + earnedBadges.length + "개 획득")
+        : (full + " / " + p.count + " 조각 오픈 (" + pct + "%)  ·  " + todayStr()),
+      W / 2, 1396
+    );
+    ctx.fillStyle = "#7d6657"; ctx.font = "600 30px Gaegu, Pretendard, cursive";
+    ctx.fillText("캐릭터: " + ci.pa.name + " " + ci.ha.name + " " + ci.sp.name, W / 2, 1468);
+    const topBadges = earnedBadges.slice(0, 3).map((b) => b.ico + " " + b.name).join("   ·   ");
+    if (topBadges) {
+      ctx.fillStyle = "#a66c46"; ctx.font = "700 28px Jua, Pretendard, sans-serif";
+      ctx.fillText(topBadges, W / 2, 1545);
+    }
+    ctx.fillStyle = "#9b8775"; ctx.font = "600 24px Pretendard, sans-serif";
+    ctx.fillText(
+      hideAmt ? "금액과 입금 캡처는 자동 숨김 처리돼요." : "입금 캡처 사진은 저장 이미지에서 자동 제외돼요.",
+      W / 2, 1700
+    );
+
+    const dataUrl = canvas.toDataURL("image/png");
+    const fileName = "story-card-" + ci.serial + "-" + todayStr() + ".png";
+    const doneMsg = hideAmt ? "금액 숨긴 인스타 스토리 카드 저장! 공유로 올리세요." : "인스타 스토리 자랑 카드 저장 완료!";
+    const saveByWeb = () => {
+      const a = $("downloadLink"); a.href = dataUrl; a.download = fileName; a.click();
+      showToast(doneMsg);
+    };
+    if (window.SVToss && SVToss.hasSDK()) {
+      /* Apps in Toss: File.saveBase64 로 기기 저장(안드로이드 공유/저장 시트가 한 번 뜬다) */
+      SVToss.savePng(dataUrl, fileName).then(() => {
+        showToast("카드 저장 완료! 공유 시트에서 저장하거나 공유해 보세요.");
+      }).catch((err) => {
+        if (err && (err.code === "UNSUPPORTED_APP_VERSION" || err.message === "NO_BRIDGE")) { saveByWeb(); return; }
+        showToast("카드 저장에 실패했어요. 토스 앱을 최신 버전으로 업데이트해 주세요.");
+      });
+    } else {
+      saveByWeb();
+    }
+  });
+
+  /* 개인정보처리방침 모달 — privacy.html 본문을 그대로 불러와 보여 준다 */
+  function openPrivacyModal() {
+    openModal("privacyModal");
+    const body = $("privacyBody");
+    if (!body || body.getAttribute("data-loaded") === "1") return;
+    body.innerHTML = "<p>불러오는 중…</p>";
+    fetch("./privacy.html").then((r) => {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.text();
+    }).then((html) => {
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      const main = doc.querySelector("main");
+      if (!main) throw new Error("EMPTY");
+      main.querySelectorAll(".back, footer").forEach((n) => n.remove());
+      const h1 = main.querySelector("h1"); if (h1) h1.remove();
+      /* 메일 링크는 토스 밖으로 나가는 링크가 되지 않도록 글자만 남긴다 */
+      main.querySelectorAll("a").forEach((a) => {
+        const span = doc.createElement("span");
+        span.textContent = a.textContent;
+        if (a.parentNode) a.parentNode.replaceChild(span, a);
+      });
+      body.innerHTML = main.innerHTML;
+      body.setAttribute("data-loaded", "1");
+    }).catch(() => {
+      body.innerHTML = "<p>모든 입금 기록과 캡처 사진은 내 기기의 미니앱 저장소(localStorage)에만 저장되고 외부 서버로 전송되지 않아요. 외부 전송·광고·분석 도구가 없으며, [실 입금 내역 → 초기화]나 기기의 앱 데이터 삭제로 언제든 지울 수 있어요.</p><p>문의: kty01062439368@gmail.com</p>";
+    });
+  }
+  $("privacyBtn").addEventListener("click", openPrivacyModal);
+  $("privacyCloseBtn").addEventListener("click", () => closeModal("privacyModal"));
+
+  ["proofModal", "customModal", "resetModal", "privacyModal"].forEach((id) => {
+    $(id).addEventListener("click", (e) => { if (e.target === $(id)) closeModal(id); });
+  });
+
+  /* Apps in Toss 네이티브 뒤로가기(내비게이션 바 뒤로 + 안드로이드 시스템 백):
+     모달이 열려 있으면 모달만 닫고, 첫 화면이면 미니앱을 깔끔하게 종료한다. */
+  if (window.SVToss && SVToss.hasSDK()) {
+    SVToss.onBack(() => {
+      if (closeTopModalFromBack()) return true;
+      SVToss.close();
+      return false;
+    });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
