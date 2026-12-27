@@ -1,0 +1,68 @@
+name: build-ait
+
+# 2027 다꾸 저축 퍼즐 — 앱인토스(토스 미니앱) SDK 3.x WebView 래퍼(toss/toss-wrapper)로
+# .ait 번들을 만든다.
+# - toss/index.html · privacy.html · icon-512.png 를 toss/toss-wrapper/tools/prepare.py 가 읽는다.
+# - 산출물(Artifacts): savings-puzzle.ait (압축 해제 100MB 이하, bundle.json sdk 3.x 확인)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'toss/**'
+      - '.github/workflows/build-ait.yml'
+
+concurrency:
+  group: ait-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-ait:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 저장소 가져오기
+        uses: actions/checkout@v4
+
+      # @apps-in-toss/ait-format 가 node >= 24 를 요구한다(Node 22 에서는 경고).
+      - name: Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: .ait 빌드 (prepare → vite build → ait build)
+        run: |
+          set -euo pipefail
+          cd toss/toss-wrapper
+          npm install --no-audit --no-fund
+          npm run build
+          ls -lh savings-puzzle.ait
+          python3 - <<'PY'
+          import zipfile, json
+          z = zipfile.ZipFile('savings-puzzle.ait')
+          names = z.namelist()
+          b = json.loads(z.read('bundle.json'))
+          total = sum(i.file_size for i in z.infolist())
+          print('entries:', names)
+          print('sdk:', b.get('sdk'))
+          print('appName:', b.get('config', {}).get('appName'))
+          print('unzipped bytes:', total)
+          assert str(b.get('sdk', {}).get('version', '')).startswith('3.'), b.get('sdk')
+          assert b.get('config', {}).get('appName') == 'savings-puzzle'
+          assert total < 100 * 1024 * 1024
+          perms = b.get('config', {}).get('permissions', [])
+          print('permissions:', perms)
+          assert any(p.get('name') == 'photos' for p in perms)
+          print('.ait 검증 OK')
+          PY
+
+      - name: .ait 업로드
+        uses: actions/upload-artifact@v4
+        with:
+          name: savings-puzzle-ait-${{ github.run_number }}
+          path: toss/toss-wrapper/savings-puzzle.ait
+          if-no-files-found: error
+          retention-days: 30
